@@ -1,0 +1,206 @@
+// See: https://dreampuf.github.io/GraphvizOnline/?engine=dot
+// Title: How to Discover, Create, Test, and Update Processes
+// Replaces: process_management_lifecycle.dot, new_process_triggers.dot, pattern_discovery.dot
+digraph CLAUDE_PROCESSES {
+    graph [bgcolor="#f8f9fa", pad=0.5, rankdir=TB];
+    node [fontname="Helvetica", fontsize=10];
+    edge [fontname="Helvetica", fontsize=9];
+
+    // Top-level: which situation am I in?
+    subgraph cluster_router {
+        label="WHICH SITUATION AM I IN?";
+        style=filled;
+        fillcolor="#fff9c4";
+        color="#f57f17";
+        penwidth=3;
+
+        "START: Process work needed" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "What happened?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+
+        "START: Process work needed" -> "What happened?" [penwidth=2];
+        "What happened?" -> "START: Trigger fired" [label="new pattern noticed", penwidth=2, color="#1565c0", style=dotted];
+        "What happened?" -> "START: Ready to document" [label="trigger confirmed, ready to write", penwidth=2, color="#1565c0", style=dotted];
+        "What happened?" -> "START: Process not helping" [label="existing process broke or fell short", penwidth=2, color="#1565c0", style=dotted];
+        "What happened?" -> "START: Update existing rule" [label="extend a known process", penwidth=2, color="#1565c0", style=dotted];
+    }
+
+    // STEP 1: When should I add a process at all?
+    subgraph cluster_triggers {
+        label="STEP 1: WHEN TO ADD A PROCESS (TRIGGERS)";
+        style=filled;
+        fillcolor="#e3f2fd";
+        color="#1976d2";
+        penwidth=2;
+
+        "START: Trigger fired" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "Which trigger?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+
+        // The three real triggers
+        "Harrison taught me a rule" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+        "I solved a reusable problem" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+        "I hit a gap in an existing process" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+
+        // Validation gate
+        "Passes the 4 tests?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "1. Will I hit this again?" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "2. Generalizable beyond one case?" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "3. Concrete enough to act on?" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "4. Not already covered?" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+
+        "STOP: Don't add a process" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
+
+        "START: Trigger fired" -> "Which trigger?" [penwidth=2];
+        "Which trigger?" -> "Harrison taught me a rule" [label="taught", penwidth=2, color="#1565c0"];
+        "Which trigger?" -> "I solved a reusable problem" [label="discovered", penwidth=2, color="#1565c0"];
+        "Which trigger?" -> "I hit a gap in an existing process" [label="gap", penwidth=2, color="#1565c0"];
+
+        "Harrison taught me a rule" -> "Passes the 4 tests?" [penwidth=2];
+        "I solved a reusable problem" -> "Passes the 4 tests?" [penwidth=2];
+        "I hit a gap in an existing process" -> "Passes the 4 tests?" [penwidth=2];
+
+        "Passes the 4 tests?" -> "1. Will I hit this again?" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Passes the 4 tests?" -> "2. Generalizable beyond one case?" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Passes the 4 tests?" -> "3. Concrete enough to act on?" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Passes the 4 tests?" -> "4. Not already covered?" [penwidth=1, style=dashed, color="#6a1b9a"];
+
+        "Passes the 4 tests?" -> "STOP: Don't add a process" [label="any no", penwidth=2, color="#d84315"];
+        "Passes the 4 tests?" -> "START: Ready to document" [label="all yes", penwidth=2, color="#2e7d32", style=dotted];
+    }
+
+    // STEP 2: How to document a process
+    subgraph cluster_create {
+        label="STEP 2: DOCUMENTING THE PROCESS";
+        style=filled;
+        fillcolor="#f3e5f5";
+        color="#7b1fa2";
+        penwidth=2;
+
+        "START: Ready to document" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+
+        // Extract the pattern
+        "Name the trigger (WHEN does this fire?)" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "List the steps in order" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Mark each decision point" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Strip codebase-specific names/paths" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+
+        // Translate to DSL
+        "Convert to dot (see style_guide.dot)" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Entry node = rarrow with 'START: ...'" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Decisions = diamond with '?'" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Exit node = doublecircle with 'END: ...'" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Hard rules = octagon (red)" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+
+        // Integrate
+        "Where does it fit?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Add new cluster" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Extend an existing cluster" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Replace an outdated cluster" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Connect to neighbors with dotted edges" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+
+        "START: Ready to document" -> "Name the trigger (WHEN does this fire?)" [penwidth=2];
+        "Name the trigger (WHEN does this fire?)" -> "List the steps in order" [penwidth=2];
+        "List the steps in order" -> "Mark each decision point" [penwidth=2];
+        "Mark each decision point" -> "Strip codebase-specific names/paths" [penwidth=2];
+        "Strip codebase-specific names/paths" -> "Convert to dot (see style_guide.dot)" [penwidth=2];
+
+        "Convert to dot (see style_guide.dot)" -> "Entry node = rarrow with 'START: ...'" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Convert to dot (see style_guide.dot)" -> "Decisions = diamond with '?'" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Convert to dot (see style_guide.dot)" -> "Exit node = doublecircle with 'END: ...'" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Convert to dot (see style_guide.dot)" -> "Hard rules = octagon (red)" [penwidth=1, style=dashed, color="#6a1b9a"];
+
+        "Convert to dot (see style_guide.dot)" -> "Where does it fit?" [penwidth=2];
+        "Where does it fit?" -> "Add new cluster" [label="new trigger", penwidth=2, color="#1565c0"];
+        "Where does it fit?" -> "Extend an existing cluster" [label="refines existing", penwidth=2, color="#1565c0"];
+        "Where does it fit?" -> "Replace an outdated cluster" [label="supersedes existing", penwidth=2, color="#1565c0"];
+
+        "Add new cluster" -> "Connect to neighbors with dotted edges" [penwidth=2];
+        "Extend an existing cluster" -> "Connect to neighbors with dotted edges" [penwidth=2];
+        "Replace an outdated cluster" -> "Connect to neighbors with dotted edges" [penwidth=2];
+        "Connect to neighbors with dotted edges" -> "START: Test the process" [penwidth=2, style=dotted];
+    }
+
+    // STEP 3: Test it
+    subgraph cluster_test {
+        label="STEP 3: TESTING THE PROCESS";
+        style=filled;
+        fillcolor="#fff3e0";
+        color="#e65100";
+        penwidth=2;
+
+        "START: Test the process" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "Dry-run: follow the graph mechanically" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Where did the dry-run break?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+
+        "Unclear node text" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+        "Missing branch" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+        "Trigger doesn't match real situations" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+        "Nothing broke" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
+
+        "Rewrite the node" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Add the missing diamond" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Rename the trigger" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "END: Process validated" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+
+        "START: Test the process" -> "Dry-run: follow the graph mechanically" [penwidth=2];
+        "Dry-run: follow the graph mechanically" -> "Where did the dry-run break?" [penwidth=2];
+        "Where did the dry-run break?" -> "Unclear node text" [label="lost", penwidth=2, color="#1565c0"];
+        "Where did the dry-run break?" -> "Missing branch" [label="no path forward", penwidth=2, color="#1565c0"];
+        "Where did the dry-run break?" -> "Trigger doesn't match real situations" [label="couldn't enter", penwidth=2, color="#1565c0"];
+        "Where did the dry-run break?" -> "Nothing broke" [label="clean run", penwidth=2, color="#2e7d32"];
+
+        "Unclear node text" -> "Rewrite the node" [penwidth=2];
+        "Missing branch" -> "Add the missing diamond" [penwidth=2];
+        "Trigger doesn't match real situations" -> "Rename the trigger" [penwidth=2];
+        "Rewrite the node" -> "Dry-run: follow the graph mechanically" [penwidth=2];
+        "Add the missing diamond" -> "Dry-run: follow the graph mechanically" [penwidth=2];
+        "Rename the trigger" -> "Dry-run: follow the graph mechanically" [penwidth=2];
+        "Nothing broke" -> "END: Process validated" [penwidth=2];
+    }
+
+    // STEP 4 + 5 merged: process didn't help in practice OR I want to extend it
+    subgraph cluster_evolve {
+        label="STEP 4: WHEN A PROCESS FAILS OR NEEDS UPDATING";
+        style=filled;
+        fillcolor="#ffebee";
+        color="#c62828";
+        penwidth=2;
+
+        "START: Process not helping" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "START: Update existing rule" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+
+        "Where did I get stuck?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Locate the rule in its cluster" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+
+        "Diagnosis" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Add missing branch / decision" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Clarify a node" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Fix the trigger condition" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Combine related steps (too granular)" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Extract to a subprocess (too long)" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+
+        "Preserve existing connections" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Re-test (go to STEP 3)" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "END: Process evolved" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+
+        "START: Process not helping" -> "Where did I get stuck?" [penwidth=2];
+        "START: Update existing rule" -> "Locate the rule in its cluster" [penwidth=2];
+        "Where did I get stuck?" -> "Locate the rule in its cluster" [penwidth=2];
+        "Locate the rule in its cluster" -> "Diagnosis" [penwidth=2];
+
+        "Diagnosis" -> "Add missing branch / decision" [label="missing branch", penwidth=2, color="#1565c0"];
+        "Diagnosis" -> "Clarify a node" [label="ambiguous step", penwidth=2, color="#1565c0"];
+        "Diagnosis" -> "Fix the trigger condition" [label="never fired", penwidth=2, color="#1565c0"];
+        "Diagnosis" -> "Combine related steps (too granular)" [label="too granular", penwidth=2, color="#1565c0"];
+        "Diagnosis" -> "Extract to a subprocess (too long)" [label="too long", penwidth=2, color="#1565c0"];
+
+        "Add missing branch / decision" -> "Preserve existing connections" [penwidth=2];
+        "Clarify a node" -> "Preserve existing connections" [penwidth=2];
+        "Fix the trigger condition" -> "Preserve existing connections" [penwidth=2];
+        "Combine related steps (too granular)" -> "Preserve existing connections" [penwidth=2];
+        "Extract to a subprocess (too long)" -> "Preserve existing connections" [penwidth=2];
+
+        "Preserve existing connections" -> "Re-test (go to STEP 3)" [penwidth=2];
+        "Re-test (go to STEP 3)" -> "START: Test the process" [penwidth=2, style=dotted];
+        "Re-test (go to STEP 3)" -> "END: Process evolved" [penwidth=2];
+    }
+}

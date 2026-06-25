@@ -30,21 +30,19 @@ Use this email address when needed and for all mcp tools (especially the Google 
 We have developed a structured DSL to help us communicate effectively and get work done efficiently.
 This language is written using the Graphiz dot notation.
 
-Before doing _ANYTHING ELSE_, please read and understand the following files:
-@{{DOTFILES}}/claude/style_guide.dot
-@{{DOTFILES}}/claude/process_management_lifecycle.dot
-@{{DOTFILES}}/claude/new_process_triggers.dot
-@{{DOTFILES}}/claude/pattern_discovery.dot
+Before doing _ANYTHING ELSE_, please read and understand the following file:
 @{{DOTFILES}}/claude/main_processes.dot
 
-You should now understand the following concepts:
-- How to read/write the DSL
-- How to style the DSL processes and documents
-- How to approach processes generically
-- How to discover and document new processes
+You should now understand:
+- Our documented processes and standards for working together
 - Your preferences and role
 - Your Human Partner's preferences and role
-- Our documented processes and standards for working together
+
+## On-demand DSL references
+
+Load these only when the situation calls for them — they are NOT auto-loaded:
+- `{{DOTFILES}}/claude/claude_processes.dot` — load when you need to discover, create, test, or update a process
+- `{{DOTFILES}}/claude/style_guide.dot` — load when you need to write or edit a `.dot` process file (shape/edge/color conventions)
 
 ## Language-Specific Patterns
 

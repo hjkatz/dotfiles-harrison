@@ -60,9 +60,6 @@ if command -v compdef >/dev/null 2>&1; then
     compdef k=kubectl 2>/dev/null || true
 fi
 
-# kubectx config
-export KUBECTX_CURRENT_FGCOLOR=$(tput setaf 6) # blue text
-export KUBECTX_CURRENT_BGCOLOR=$(tput setaf 7) # white background
 
 # show the prompt information
 function kubectl_prompt_info () {
