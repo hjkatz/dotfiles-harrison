@@ -36,21 +36,6 @@ function _async_compile_template() {
         return 1
     fi
 
-    # Calculate template checksum for caching
-    local current_checksum=$(md5sum "$template_file" 2>/dev/null | cut -d' ' -f1)
-
-    # Check if recompilation is needed
-    if [[ -f "$compiled_file" && -f "$checksum_file" ]]; then
-        local cached_checksum=$(cat "$checksum_file" 2>/dev/null)
-        if [[ "$current_checksum" == "$cached_checksum" ]]; then
-            echo "cached" > "$result_file"
-            return 0
-        fi
-    fi
-
-    # Use atomic file creation with temporary file
-    local temp_compiled="${compiled_file}.tmp.$$"
-
     # Read template content into memory
     local template_content
     if ! template_content=$(<"$template_file"); then
@@ -66,6 +51,27 @@ function _async_compile_template() {
     while IFS= read -r var; do
         [[ -n "$var" ]] && vars+=("$var")
     done <<< "$found_vars"
+
+    # Include referenced variable values in the checksum so env changes
+    # invalidate compiled prompt/context files.
+    local checksum_payload="$template_content"
+    for var in "${vars[@]}"; do
+        checksum_payload+=$'\n'
+        checksum_payload+="${var}=${(P)var:-}"
+    done
+    local current_checksum=$(printf '%s' "$checksum_payload" | md5sum 2>/dev/null | cut -d' ' -f1)
+
+    # Check if recompilation is needed
+    if [[ -f "$compiled_file" && -f "$checksum_file" ]]; then
+        local cached_checksum=$(cat "$checksum_file" 2>/dev/null)
+        if [[ "$current_checksum" == "$cached_checksum" ]]; then
+            echo "cached" > "$result_file"
+            return 0
+        fi
+    fi
+
+    # Use atomic file creation with temporary file
+    local temp_compiled="${compiled_file}.tmp.$$"
 
     # Replace variables in content
     for var in "${vars[@]}"; do
@@ -181,7 +187,22 @@ function compile_file() {
 
     # Check if compiled file exists and is recent
     if [[ -f "$compiled" && -f "$checksum_file" ]]; then
-        local template_checksum=$(md5sum "$template" 2>/dev/null | cut -d' ' -f1)
+        local template_content
+        if ! template_content=$(<"$template"); then
+            color_echo red "❌ Failed to read template $file"
+            return 1
+        fi
+        local vars=()
+        local found_vars=$(grep -o '{{[A-Za-z_][A-Za-z0-9_]*}}' "$template" 2>/dev/null | sed 's/{{//g; s/}}//g' | sort -u)
+        while IFS= read -r var; do
+            [[ -n "$var" ]] && vars+=("$var")
+        done <<< "$found_vars"
+        local checksum_payload="$template_content"
+        for var in "${vars[@]}"; do
+            checksum_payload+=$'\n'
+            checksum_payload+="${var}=${(P)var:-}"
+        done
+        local template_checksum=$(printf '%s' "$checksum_payload" | md5sum 2>/dev/null | cut -d' ' -f1)
         local cached_checksum=$(cat "$checksum_file" 2>/dev/null)
 
         if [[ "$template_checksum" == "$cached_checksum" ]]; then
@@ -258,14 +279,27 @@ function dotfiles_template_clean() {
 }
 
 function dotfiles_template_recompile() {
-    local file="${1:-gitconfig}"
-    color_echo yellow "🔄 Force recompiling template $file..."
-    compile_file "$file" true
+    local file="${1:-}"
+
+    if [[ -n "$file" ]]; then
+        color_echo yellow "🔄 Force recompiling template $file..."
+        compile_file "$file" true
+        return $?
+    fi
+
+    local templates=(gitconfig CLAUDE.md AGENTS.md)
+    for file in "${templates[@]}"; do
+        color_echo yellow "🔄 Force recompiling template $file..."
+        compile_file "$file" true
+    done
 }
 
 # compile critical templates synchronously on startup
-compile_file gitconfig true
-compile_file CLAUDE.md true
+if [[ "${DOTFILES_TEMPLATE_SKIP_AUTO_COMPILE:-false}" != "true" ]]; then
+    compile_file gitconfig true
+    compile_file CLAUDE.md true
+    compile_file AGENTS.md true
+fi
 
 # compile other templates asynchronously for next time
 # (add other templates here as needed)

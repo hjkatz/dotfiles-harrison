@@ -1,0 +1,33 @@
+#!/usr/bin/env zsh
+# Purpose: Compile model prompt/context templates without sourcing the full zshrc
+# Usage: compile-model-context [template-name ...]
+# Args:
+#   template-name - Optional template output name, such as AGENTS.md or CLAUDE.md
+# Output: Compiled files under $DOTFILES/compiled
+
+emulate -L zsh
+set -e
+setopt pipefail
+
+export DOTFILES="${DOTFILES:-$HOME/.dotfiles-harrison}"
+export ENABLE_DEBUGGING="${ENABLE_DEBUGGING:-false}"
+export DOTFILES_TEMPLATE_SKIP_AUTO_COMPILE=true
+
+source "$DOTFILES/zshrc.lib/core_functions.zsh"
+source "$DOTFILES/zshrc.lib/user.zsh"
+source "$DOTFILES/zshrc.lib/globals.zsh"
+
+type dotfiles_sync_model_prompt_aliases >/dev/null 2>&1 && dotfiles_sync_model_prompt_aliases
+
+"$DOTFILES/bin/compile-shared-dsl"
+
+source "$DOTFILES/zshrc.lib/templater.zsh"
+
+if [[ $# -gt 0 ]]; then
+    for file in "$@"; do
+        color_echo yellow "🔄 Force recompiling template $file..."
+        compile_file "$file" true
+    done
+else
+    dotfiles_template_recompile
+fi

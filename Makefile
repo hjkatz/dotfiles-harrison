@@ -45,7 +45,7 @@ update: ## Update dotfiles from git and refresh configuration
 	@git fetch origin
 	@git pull origin master
 	@if command -v zsh >/dev/null 2>&1; then \
-		zsh -c "source $(DOTFILES_HOME)/zshrc && dotfiles_template_recompile"; \
+		$(DOTFILES_HOME)/bin/compile-model-context; \
 	fi
 	$(call color_echo,$(GREEN),✅ Update complete!)
 
@@ -80,6 +80,7 @@ uninstall: ## Remove dotfiles symlinks (restore backup if available)
 	if [[ $$confirm == [yY] || $$confirm == [yY][eE][sS] ]]; then \
 		rm -f $(HOME)/.zshrc $(HOME)/.vimrc $(HOME)/.gitconfig $(HOME)/.psqlrc; \
 		rm -f $(HOME)/.vim $(HOME)/.config/nvim/init.lua $(HOME)/.claude/CLAUDE.md; \
+		rm -f $(HOME)/.codex/AGENTS.md $(HOME)/.agents/skills/process-maintenance; \
 		if [[ -f $(HOME)/.zshrc_local ]]; then \
 			echo "Restoring backup from ~/.zshrc_local"; \
 			tail -n +2 $(HOME)/.zshrc_local > $(HOME)/.zshrc; \
@@ -111,6 +112,16 @@ status: ## Show dotfiles status and diagnostics
 		echo -e "  $(GREEN)✅ .claude/CLAUDE.md → $$(readlink $(HOME)/.claude/CLAUDE.md)$(RESET)"; \
 	else \
 		echo -e "  $(RED)❌ .claude/CLAUDE.md (missing)$(RESET)"; \
+	fi
+	@if [[ -L $(HOME)/.codex/AGENTS.md ]]; then \
+		echo -e "  $(GREEN)✅ .codex/AGENTS.md → $$(readlink $(HOME)/.codex/AGENTS.md)$(RESET)"; \
+	else \
+		echo -e "  $(RED)❌ .codex/AGENTS.md (missing)$(RESET)"; \
+	fi
+	@if [[ -L $(HOME)/.agents/skills/process-maintenance ]]; then \
+		echo -e "  $(GREEN)✅ .agents/skills/process-maintenance → $$(readlink $(HOME)/.agents/skills/process-maintenance)$(RESET)"; \
+	else \
+		echo -e "  $(RED)❌ .agents/skills/process-maintenance (missing)$(RESET)"; \
 	fi
 	@echo
 	@if command -v zsh >/dev/null 2>&1; then \
@@ -187,15 +198,17 @@ test: ## Run basic tests and validation
 		echo "  Zsh not available, skipping syntax check"; \
 	fi
 	@echo "Checking symlink targets..."
-	@for file in .zshrc .vimrc .gitconfig .psqlrc; do \
-		if [[ -L $(HOME)/$$file ]]; then \
-			target=$$(readlink $(HOME)/$$file); \
-			if [[ ! -e $$target ]]; then \
-				echo -e "  $(RED)❌ Broken symlink: $$file → $$target$(RESET)"; \
-				exit 1; \
-			else \
-				echo -e "  $(GREEN)✅ $$file$(RESET)"; \
-			fi; \
+	@for file in .zshrc .vimrc .gitconfig .psqlrc .codex/AGENTS.md .claude/CLAUDE.md .agents/skills/process-maintenance; do \
+		if [[ ! -L $(HOME)/$$file ]]; then \
+			echo -e "  $(RED)❌ Missing managed symlink: $$file$(RESET)"; \
+			exit 1; \
+		fi; \
+		target=$$(readlink $(HOME)/$$file); \
+		if [[ ! -e $$target ]]; then \
+			echo -e "  $(RED)❌ Broken symlink: $$file → $$target$(RESET)"; \
+			exit 1; \
+		else \
+			echo -e "  $(GREEN)✅ $$file$(RESET)"; \
 		fi; \
 	done
 	$(call color_echo,$(GREEN),✅ All tests passed!)
@@ -234,6 +247,10 @@ backup: ## Create a backup of current dotfiles
 	if [[ -e $(HOME)/.claude/CLAUDE.md ]]; then \
 		mkdir -p "$$backup_dir/.claude"; \
 		cp $(HOME)/.claude/CLAUDE.md "$$backup_dir/.claude/"; \
+	fi; \
+	if [[ -e $(HOME)/.codex/AGENTS.md ]]; then \
+		mkdir -p "$$backup_dir/.codex"; \
+		cp $(HOME)/.codex/AGENTS.md "$$backup_dir/.codex/"; \
 	fi; \
 	echo -e "$(GREEN)✅ Backup created at $$backup_dir$(RESET)"
 

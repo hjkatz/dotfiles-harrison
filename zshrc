@@ -61,6 +61,8 @@ if [ -f $HOME/.zshrc_local ] ; then
     fi
 fi
 
+type dotfiles_sync_model_prompt_aliases >/dev/null 2>&1 && dotfiles_sync_model_prompt_aliases
+
 # Conditional templater loading non-interactive shells rarely need templates
 if [[ $- == *i* ]] || [[ -n "$FORCE_TEMPLATE_LOAD" ]]; then
     source $DOTFILES/zshrc.lib/templater.zsh

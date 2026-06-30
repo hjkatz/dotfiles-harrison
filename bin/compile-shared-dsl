@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Compile Harrison's Graphviz DOT process DSL into compact Markdown."""
+
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+
+DOT_FILE_ORDER = [
+    "main_processes.dot",
+    "claude_processes.dot",
+    "claude_tools_management.dot",
+    "language_shell.dot",
+    "language_golang.dot",
+    "language_python.dot",
+    "language_javascript.dot",
+    "style_guide.dot",
+]
+
+
+NODE_KIND_BY_SHAPE = {
+    "rarrow": "start",
+    "doublecircle": "end",
+    "diamond": "decision",
+    "box": "action",
+    "plaintext": "command",
+    "ellipse": "state",
+    "octagon": "hard rule",
+    "note": "note",
+}
+
+
+SUBGRAPH_RE = re.compile(r"^\s*subgraph\s+(cluster_[A-Za-z0-9_]+)\s*\{")
+LABEL_RE = re.compile(r'label="([^"]+)"')
+NODE_RE = re.compile(r'^\s*"([^"]+)"\s*\[(.+)\];\s*$')
+EDGE_RE = re.compile(r'^\s*"([^"]+)"\s*->\s*"([^"]+)"(?:\s*\[(.+)\])?;\s*$')
+ATTR_RE = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)=("[^"]*"|[^,\]]+)')
+
+
+def parse_attrs(raw: str | None) -> dict[str, str]:
+    if not raw:
+        return {}
+    attrs: dict[str, str] = {}
+    for key, value in ATTR_RE.findall(raw):
+        attrs[key] = value.strip().strip('"')
+    return attrs
+
+
+def esc(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("`", "\\`")
+
+
+def compile_dot(dot_path: Path, source_root: Path) -> str:
+    graph_name = dot_path.stem
+    clusters: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    pending_cluster: str | None = None
+    global_edges: list[tuple[str, str, dict[str, str]]] = []
+
+    for line in dot_path.read_text().splitlines():
+        subgraph_match = SUBGRAPH_RE.match(line)
+        if subgraph_match:
+            pending_cluster = subgraph_match.group(1)
+            current = {
+                "name": pending_cluster,
+                "label": pending_cluster.replace("cluster_", "").replace("_", " ").title(),
+                "nodes": [],
+                "edges": [],
+            }
+            clusters.append(current)
+            continue
+
+        if current is not None and line.strip().startswith("label="):
+            label_match = LABEL_RE.search(line)
+            if label_match:
+                current["label"] = label_match.group(1)
+                continue
+
+        if "->" in line:
+            edge_match = EDGE_RE.match(line)
+            if edge_match:
+                edge = (
+                    edge_match.group(1),
+                    edge_match.group(2),
+                    parse_attrs(edge_match.group(3)),
+                )
+                if current is not None:
+                    current["edges"].append(edge)  # type: ignore[index]
+                else:
+                    global_edges.append(edge)
+            continue
+
+        node_match = NODE_RE.match(line)
+        if node_match and current is not None:
+            node_name = node_match.group(1)
+            attrs = parse_attrs(node_match.group(2))
+            shape = attrs.get("shape", "box")
+            current["nodes"].append((node_name, NODE_KIND_BY_SHAPE.get(shape, shape)))  # type: ignore[index]
+            continue
+
+        if current is not None and line.strip() == "}":
+            current = None
+            pending_cluster = None
+
+    rel_source = dot_path.relative_to(source_root.parent)
+    out: list[str] = [
+        f"# {graph_name.replace('_', ' ').title()}",
+        "",
+        f"> Generated from `{rel_source}`. Edit the `.dot` source, then run `$ ~/.dotfiles-harrison/bin/compile-model-context`.",
+        "",
+    ]
+
+    for cluster in clusters:
+        out.append(f"## {cluster['label']}")
+        out.append("")
+
+        nodes = cluster["nodes"]  # type: ignore[index]
+        if nodes:
+            out.append("### Nodes")
+            out.append("")
+            for name, kind in nodes:
+                out.append(f"- `{esc(name)}` - {kind}")
+            out.append("")
+
+        edges = cluster["edges"]  # type: ignore[index]
+        if edges:
+            out.append("### Flow")
+            out.append("")
+            for source, target, attrs in edges:
+                details: list[str] = []
+                if label := attrs.get("label"):
+                    details.append(label)
+                if attrs.get("style") == "dotted":
+                    details.append("cross-process")
+                suffix = f" ({'; '.join(details)})" if details else ""
+                out.append(f"- `{esc(source)}` -> `{esc(target)}`{suffix}")
+            out.append("")
+
+    if global_edges:
+        out.append("## Cross-Process Transitions")
+        out.append("")
+        for source, target, attrs in global_edges:
+            details = []
+            if label := attrs.get("label"):
+                details.append(label)
+            if attrs.get("style") == "dotted":
+                details.append("cross-process")
+            suffix = f" ({'; '.join(details)})" if details else ""
+            out.append(f"- `{esc(source)}` -> `{esc(target)}`{suffix}")
+        out.append("")
+
+    return "\n".join(out).rstrip() + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dot-root", default=str(Path.home() / ".dotfiles-harrison" / "claude"))
+    parser.add_argument("--out-root", default=str(Path.home() / ".dotfiles-harrison" / "compiled" / "dsl"))
+    args = parser.parse_args()
+
+    dot_root = Path(args.dot_root).expanduser().resolve()
+    out_root = Path(args.out_root).expanduser().resolve()
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    index_lines = [
+        "# Shared Process DSL",
+        "",
+        f"> Generated from `{dot_root}`. Do not edit these Markdown files directly.",
+        "",
+        "## Compiled Files",
+        "",
+    ]
+
+    ordered_names = {name: index for index, name in enumerate(DOT_FILE_ORDER)}
+    dot_paths = sorted(
+        dot_root.glob("*.dot"),
+        key=lambda path: (ordered_names.get(path.name, len(ordered_names)), path.name),
+    )
+
+    for dot_path in dot_paths:
+        markdown = compile_dot(dot_path, dot_root)
+        out_path = out_root / f"{dot_path.stem}.md"
+        out_path.write_text(markdown)
+        index_lines.append(f"- `{out_path.name}` - generated from `{dot_path.name}`")
+
+    (out_root / "README.md").write_text("\n".join(index_lines).rstrip() + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
