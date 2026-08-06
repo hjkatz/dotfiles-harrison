@@ -61,7 +61,7 @@ export GLOBALS__DOTFILES_EXIT_HOOK_FUNCTION="_local_exit_function"
 typeset -A GLOBALS__SHOW_PROMPT_HASH=(
     local      true
     git        true
-    rbenv      true
+    rbenv      false
     virtualenv true
     venv       false # same as virtualenv
     pyenv      false
