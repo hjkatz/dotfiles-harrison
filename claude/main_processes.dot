@@ -41,6 +41,7 @@ digraph CLAUDE_MAIN_PROCESS {
         penwidth=2;
 
         "START: Check capabilities" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "PR lifecycle or code review task?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Check for relevant capabilities" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Skills: find-skills [pattern]" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "MCPs: ListMcpResourcesTool" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
@@ -51,7 +52,9 @@ digraph CLAUDE_MAIN_PROCESS {
         "Announce capability usage" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "END: Capabilities checked" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
 
-        "START: Check capabilities" -> "Check for relevant capabilities" [penwidth=2];
+        "START: Check capabilities" -> "PR lifecycle or code review task?" [penwidth=2];
+        "PR lifecycle or code review task?" -> "START: Select PR skill" [label="yes", style=dotted, penwidth=2, color="#2e7d32"];
+        "PR lifecycle or code review task?" -> "Check for relevant capabilities" [label="no", penwidth=2, color="#d84315"];
         "Check for relevant capabilities" -> "Skills: find-skills [pattern]" [penwidth=1, style=dashed, color="#6a1b9a"];
         "Check for relevant capabilities" -> "MCPs: ListMcpResourcesTool" [penwidth=1, style=dashed, color="#6a1b9a"];
         "Check for relevant capabilities" -> "Slash commands: /cmd" [penwidth=1, style=dashed, color="#6a1b9a"];
@@ -61,6 +64,59 @@ digraph CLAUDE_MAIN_PROCESS {
         "Load and read capability" -> "Use Read tool for full content" [penwidth=1, style=dashed, color="#6a1b9a"];
         "Load and read capability" -> "Announce capability usage" [penwidth=2];
         "Announce capability usage" -> "END: Capabilities checked" [penwidth=2];
+    }
+
+    // WHEN: Managing the PR lifecycle or reviewing code
+    subgraph cluster_pr_skills {
+        label="PREFERRED PULL REQUEST SKILLS";
+        style=filled;
+        fillcolor="#e1f5fe";
+        color="#01579b";
+        penwidth=2;
+
+        "START: Select PR skill" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "Which PR task?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Prefer duo-pr workflows for PR lifecycle tasks" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Build Ink links from confirmed PR repository and number" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Select duo-pr:create" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Create drafts by default; use create when implementation is requested" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Select duo-pr:describe" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:review" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:respond" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:bot-clean" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:diagnose-approval" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:prune" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Select duo-pr:revert-of-revert" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Selected duo-pr skill available?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Report missing skill and check available alternatives" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "END: PR skill selected" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+
+        "START: Select PR skill" -> "Which PR task?" [penwidth=2];
+        "Which PR task?" -> "Prefer duo-pr workflows for PR lifecycle tasks" [style=dashed, penwidth=1, color="#6a1b9a"];
+        "Which PR task?" -> "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" [style=dashed, penwidth=1, color="#6a1b9a"];
+        "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" -> "Build Ink links from confirmed PR repository and number" [style=dashed, penwidth=1, color="#6a1b9a"];
+        "Which PR task?" -> "Select duo-pr:create" [label="implement a change and open a PR", penwidth=2];
+        "Select duo-pr:create" -> "Create drafts by default; use create when implementation is requested" [style=dashed, penwidth=1, color="#6a1b9a"];
+        "Which PR task?" -> "Select duo-pr:describe" [label="draft, update, or review PR title/description; post an existing change", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:review" [label="review code, local changes, or a PR", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:respond" [label="triage feedback/status/CI, acknowledge comments, or wait for meaningful review activity", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:bot-clean" [label="iterate on PR feedback until Copilot is satisfied or reaches a fixed point", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:diagnose-approval" [label="required review group pending despite approval or approval comment", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:prune" [label="prune local branches, worktrees, or per-PR caches after close/merge", penwidth=2];
+        "Which PR task?" -> "Select duo-pr:revert-of-revert" [label="restore a change that was merged and then reverted", penwidth=2];
+        "Which PR task?" -> "Check for relevant capabilities" [label="no matching PR skill", style=dotted, penwidth=2];
+        "Select duo-pr:create" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:describe" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:review" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:respond" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:bot-clean" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:diagnose-approval" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:prune" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Select duo-pr:revert-of-revert" -> "Selected duo-pr skill available?" [penwidth=2];
+        "Selected duo-pr skill available?" -> "END: PR skill selected" [label="yes", penwidth=2, color="#2e7d32"];
+        "Selected duo-pr skill available?" -> "Report missing skill and check available alternatives" [label="no", penwidth=2, color="#d84315"];
+        "Report missing skill and check available alternatives" -> "Check for relevant capabilities" [style=dotted, penwidth=2];
     }
 
     // CRITICAL: Mandatory planning workflow
@@ -464,7 +520,9 @@ digraph CLAUDE_MAIN_PROCESS {
         penwidth=3;
 
         "NEVER git add -A" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
-        "NEVER use git commit unless directed" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
+        "Standing permission: commit verified changes within the requested task without a separate commit request or approval" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Honor explicit no-commit requests; exclude unrelated changes from commits" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
+        "Local commit permission does not itself authorize pushing, merging, or deploying" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "NO trailing whitespace" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "ALWAYS plan before executing tools" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Approval does NOT carry over across tasks, processes, or plans" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
@@ -524,9 +582,9 @@ digraph CLAUDE_MAIN_PROCESS {
         "SUBAGENTS: Consider Task tool for specialized tasks (debug/research/review)" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "SUBAGENTS: Use when task is self-contained with clear scope" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
-        "URLs: Only for programming help" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "URLs: Never generate or guess" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "URLs: Use only from user messages/files" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "URLs: Only for programming help or PR links" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "URLs: Never guess; Ink PR links may use the documented format with confirmed PR metadata" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "URLs: Otherwise use only from user messages/files" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
         "GIT BRANCHES: Use git checkout -b hkatz/<branch-name>" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "GIT BRANCHES: Never use worktrees" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
@@ -536,6 +594,7 @@ digraph CLAUDE_MAIN_PROCESS {
     }
 
     // Process transitions (dotted = cross-process)
+    "END: PR skill selected" -> "Load and read capability" [style=dotted, penwidth=2, color="#01579b"];
     "END: Capabilities checked" -> "START: Planning phase" [style=dotted, penwidth=2, color="#01579b"];
     "END: Ready to execute" -> "START: Need language context" [style=dotted, penwidth=2, color="#f57f17"];
     "END: Language context set" -> "START: Need to use tool" [style=dotted, penwidth=2, color="#7b1fa2"];

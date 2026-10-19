@@ -349,3 +349,9 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
     npm() { _load_nvm && npm "$@"; }
     npx() { _load_nvm && npx "$@"; }
 fi
+
+# BuildingHub CLI
+export PATH="$HOME/.buildinghub/repo/bin:$PATH"
+
+# Duolingo CLI - https://github.com/duolingo/cli
+. "${HOME}/.duolingo/init.sh"

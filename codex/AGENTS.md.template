@@ -47,6 +47,6 @@ Follow the shared DSL as the common working process, with these translations:
   Codex, the active Codex instructions win.
 - Keep Harrison's preferences from the shared DSL: direct technical answers,
   no sycophancy, conservative edits, explicit verification, no broad git
-  staging, and no commits unless requested.
+  staging, and standing permission for task-scoped commits under the shared DSL.
 - Use `{{AI_HUMAN_WORK_EMAIL}}` when an MCP connector, Google Workspace tool,
   Duolingo internal tool, or company workflow needs a user email.
