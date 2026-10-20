@@ -80,7 +80,7 @@ digraph CLAUDE_MAIN_PROCESS {
         "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "Build Ink links from confirmed PR repository and number" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "Select duo-pr:create" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Create drafts by default; use create when implementation is requested" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Create PRs ready for review by default; drafts only when explicitly requested" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "Select duo-pr:describe" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Select duo-pr:review" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Select duo-pr:respond" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
@@ -97,7 +97,7 @@ digraph CLAUDE_MAIN_PROCESS {
         "Which PR task?" -> "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" [style=dashed, penwidth=1, color="#6a1b9a"];
         "Link Duolingo PRs in Ink: https://ink.duolingo.com/#/duolingo/<repo>/pull/<number>" -> "Build Ink links from confirmed PR repository and number" [style=dashed, penwidth=1, color="#6a1b9a"];
         "Which PR task?" -> "Select duo-pr:create" [label="implement a change and open a PR", penwidth=2];
-        "Select duo-pr:create" -> "Create drafts by default; use create when implementation is requested" [style=dashed, penwidth=1, color="#6a1b9a"];
+        "Select duo-pr:create" -> "Create PRs ready for review by default; drafts only when explicitly requested" [style=dashed, penwidth=1, color="#6a1b9a"];
         "Which PR task?" -> "Select duo-pr:describe" [label="draft, update, or review PR title/description; post an existing change", penwidth=2];
         "Which PR task?" -> "Select duo-pr:review" [label="review code, local changes, or a PR", penwidth=2];
         "Which PR task?" -> "Select duo-pr:respond" [label="triage feedback/status/CI, acknowledge comments, or wait for meaningful review activity", penwidth=2];
