@@ -946,8 +946,17 @@ vim.env.PYLSP_MYPY_ALLOW_DANGEROUS_CODE_EXECUTION = 1
 
 -- Global LSP defaults applied to every server
 vim.lsp.config('*', {
-    on_attach = lsp_attach,
     capabilities = lsp_capabilities,
+})
+
+-- Use LspAttach rather than on_attach in config('*'): servers whose lspconfig
+-- definition sets its own on_attach (e.g. ts_ls, terraformls) would otherwise
+-- replace ours and never get the keymaps.
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
+    callback = function(args)
+        lsp_attach(vim.lsp.get_client_by_id(args.data.client_id), args.buf)
+    end,
 })
 
 -- Per-server configuration overrides
@@ -959,11 +968,17 @@ vim.lsp.config('yamlls', {
     },
 })
 
+-- root_dir uses the Neovim 0.11+ signature: (bufnr, on_dir).
+-- The server only starts if on_dir() is called.
+local function root_dir_with_markers(markers)
+    return function(bufnr, on_dir)
+        local fname = vim.api.nvim_buf_get_name(bufnr)
+        on_dir(vim.fs.root(fname, markers) or vim.fs.dirname(fname))
+    end
+end
+
 vim.lsp.config('helm_ls', {
-    root_dir = function(fname)
-        return vim.fs.root(fname, {'Chart.yaml', 'Chart.lock', 'helm', 'charts', '.git'})
-            or vim.fn.fnamemodify(fname, ':h')
-    end,
+    root_dir = root_dir_with_markers({'Chart.yaml', 'Chart.lock', 'helm', 'charts', '.git'}),
     settings = {
         ['helm-ls'] = {
             yamlls = {
@@ -979,16 +994,16 @@ vim.lsp.config('helm_ls', {
 })
 
 vim.lsp.config('gopls', {
-    root_dir = function(fname)
-        return vim.fs.root(fname, {'go.mod', 'go/go.mod', 'go.work', '.git'})
-            or vim.fn.fnamemodify(fname, ':h')
-    end,
+    root_dir = root_dir_with_markers({'go.mod', 'go/go.mod', 'go.work', '.git'}),
 })
 
 vim.lsp.config('terraformls', {
-    root_dir = function(fname)
-        return vim.fs.root(fname, {'.terraform_root', '.terraform', '.git'})
-            or vim.fn.fnamemodify(fname, ':h')
+    root_dir = root_dir_with_markers({'.terraform_root', '.terraform', '.git'}),
+    -- lspconfig's default calls vim.lsp.codelens.enable(), which older nvim builds lack
+    on_attach = function(_, bufnr)
+        if vim.lsp.codelens.enable then
+            vim.lsp.codelens.enable(true, { bufnr = bufnr })
+        end
     end,
 })
 
@@ -1467,6 +1482,15 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- Helm (yaml)
+-- Neovim has no built-in helm detection; treat templates inside a chart as helm
+vim.filetype.add({
+    pattern = {
+        ['.*/templates/.*%.ya?ml'] = function(path)
+            if vim.fs.root(path, 'Chart.yaml') then return 'helm' end
+        end,
+        ['.*/templates/.*%.tpl'] = 'helm',
+    },
+})
 vim.api.nvim_create_augroup("ft_helm", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
     group = "ft_helm",
