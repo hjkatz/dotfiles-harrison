@@ -720,7 +720,7 @@ require("mason-lspconfig").setup({
         "taplo",
         "yamlls",
         "helm_ls",
-        "pylsp",
+        "pyright",
         "jsonls",
         "gopls",
         "golangci_lint_ls",
@@ -1046,21 +1046,24 @@ vim.lsp.config('pylsp', {
 })
 
 vim.lsp.config('pyright', {
-    cmd = function()
-        local cwd = vim.fn.getcwd()
+    -- A function cmd must start the RPC client itself (Neovim 0.11+)
+    cmd = function(dispatchers, config)
+        local cwd = (config and config.root_dir) or vim.fn.getcwd()
+        local cmd = { "pyright-langserver", "--stdio" }
         if dir_has_file(cwd, "poetry.lock") then
-            return { "poetry", "run", "pyright-langserver", "--stdio" }
+            cmd = { "poetry", "run", "pyright-langserver", "--stdio" }
         elseif dir_has_file(cwd, "Pipfile") then
-            return { "pipenv", "run", "pyright-langserver", "--stdio" }
+            cmd = { "pipenv", "run", "pyright-langserver", "--stdio" }
         end
-        return { "pyright-langserver", "--stdio" }
+        return vim.lsp.rpc.start(cmd, dispatchers, { cwd = cwd })
     end,
 })
 
 -- Enable all servers (mason-lspconfig auto_enable handles newly installed ones)
+-- pylsp is configured above but not enabled: its Mason venv needs python3-venv.
 vim.lsp.enable({
     "vimls", "lua_ls", "terraformls", "jqls", "taplo", "yamlls",
-    "helm_ls", "pylsp", "jsonls", "gopls", "golangci_lint_ls",
+    "helm_ls", "pyright", "jsonls", "gopls", "golangci_lint_ls",
     "dockerls", "bashls", "ts_ls",
 })
 
