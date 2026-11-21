@@ -81,7 +81,7 @@ function update () {
             # fall through
             ;&
         debian)
-            sudo apt upgrade
+            sudo apt update && sudo apt upgrade
             ;;
         fedora)
             # fall through
