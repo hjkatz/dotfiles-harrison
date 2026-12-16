@@ -92,7 +92,12 @@ uninstall: ## Remove dotfiles symlinks (restore backup if available)
 	if [[ $$confirm == [yY] || $$confirm == [yY][eE][sS] ]]; then \
 		rm -f $(HOME)/.zshrc $(HOME)/.vimrc $(HOME)/.gitconfig $(HOME)/.psqlrc; \
 		rm -f $(HOME)/.vim $(HOME)/.config/nvim/init.lua $(HOME)/.claude/CLAUDE.md; \
-		rm -f $(HOME)/.codex/AGENTS.md $(HOME)/.agents/skills/process-maintenance; \
+		rm -f $(HOME)/.codex/AGENTS.md; \
+		if [[ -L "$(HOME)/.agents/skills" && "$(HOME)/.agents/skills" -ef "$(DOTFILES_HOME)/codex/skills" ]]; then \
+			rm -f "$(HOME)/.agents/skills"; \
+		elif [[ ! -L "$(HOME)/.agents/skills" && -L "$(HOME)/.agents/skills/process-maintenance" && "$(HOME)/.agents/skills/process-maintenance" -ef "$(DOTFILES_HOME)/codex/skills/process-maintenance" ]]; then \
+			rm -f "$(HOME)/.agents/skills/process-maintenance"; \
+		fi; \
 		if [[ -f $(HOME)/.zshrc_local ]]; then \
 			echo "Restoring backup from ~/.zshrc_local"; \
 			tail -n +2 $(HOME)/.zshrc_local > $(HOME)/.zshrc; \
@@ -130,10 +135,10 @@ status: ## Show dotfiles status and diagnostics
 	else \
 		echo -e "  $(RED)❌ .codex/AGENTS.md (missing)$(RESET)"; \
 	fi
-	@if [[ -L $(HOME)/.agents/skills/process-maintenance ]]; then \
-		echo -e "  $(GREEN)✅ .agents/skills/process-maintenance → $$(readlink $(HOME)/.agents/skills/process-maintenance)$(RESET)"; \
+	@if [[ -L $(HOME)/.agents/skills ]]; then \
+		echo -e "  $(GREEN)✅ .agents/skills → $$(readlink $(HOME)/.agents/skills)$(RESET)"; \
 	else \
-		echo -e "  $(RED)❌ .agents/skills/process-maintenance (missing)$(RESET)"; \
+		echo -e "  $(RED)❌ .agents/skills (not linked)$(RESET)"; \
 	fi
 	@echo
 	@if command -v zsh >/dev/null 2>&1; then \
@@ -210,7 +215,7 @@ test: ## Run basic tests and validation
 		echo "  Zsh not available, skipping syntax check"; \
 	fi
 	@echo "Checking symlink targets..."
-	@for file in .zshrc .vimrc .gitconfig .psqlrc .codex/AGENTS.md .claude/CLAUDE.md .agents/skills/process-maintenance; do \
+	@for file in .zshrc .vimrc .gitconfig .psqlrc .codex/AGENTS.md .claude/CLAUDE.md .agents/skills; do \
 		if [[ ! -L $(HOME)/$$file ]]; then \
 			echo -e "  $(RED)❌ Missing managed symlink: $$file$(RESET)"; \
 			exit 1; \

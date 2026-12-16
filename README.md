@@ -38,6 +38,26 @@ a model preference or machine-specific MCP settings. `opencode mcp add --global`
 writes to the linked `opencode.json`, so use the local override file for MCP
 entries you don't want in Git.
 
+### Portable skills
+
+`make install-opencode` links the global OpenCode skills directory to
+[`opencode/skills/`](opencode/skills/) and `~/.agents/skills` to
+[`codex/skills/`](codex/skills/), which both Codex and OpenCode read. Personal
+skills installed into those locations appear in this checkout; commit the skill
+folder and its supporting files to bring it to another machine. Existing
+nonempty skill directories with unrelated files are kept in place.
+
+For Claude Code, put each portable skill in [`claude/skills/`](claude/skills/)
+as `<name>/SKILL.md` and rerun `make install-opencode` to link it into
+`~/.claude/skills`. Claude's synced skills and work-managed skill sources
+stay in their existing locations.
+
+The shared [`bro` skill](codex/skills/bro) is from [bro-skill](https://github.com/luchasarie/bro-skill/tree/6c08e7ee5eb8ef8b9bf0588d400170654abc256b).
+Use `/bro` in OpenCode or Claude Code to simplify the last answer, or
+`/bro <text>` to simplify pasted text. In Codex, use `$bro`.
+
+### Defaults
+
 The server config opens in Plan mode, disables session sharing, and sets shell
 commands and external paths to `ask`. The terminal preferences retain the
 current auto-accept setting. Use `/agents` to select Build when you're ready

@@ -9,12 +9,25 @@ managed_configs=(
     opencode/plugins/dotfiles-settings-sync
     opencode/plugins/session-preferences
     opencode/cli.json
+    opencode/skills
+    codex/skills
     ori/config.json
 )
 
 if [[ "$mode" == --sync-cli-settings ]]; then
     config_dir="${OPENCODE_CONFIG_DIR:-$config_dir}"
     managed_configs=(opencode/cli.json)
+else
+    for source_file in "$dotfiles_dir"/opencode/commands/*.md; do
+        if [[ -f "$source_file" ]]; then
+            managed_configs+=("${source_file#"$dotfiles_dir"/}")
+        fi
+    done
+    for source_file in "$dotfiles_dir"/claude/skills/*; do
+        if [[ -d "$source_file" && -f "$source_file/SKILL.md" && "${source_file##*/}" != synced ]]; then
+            managed_configs+=("${source_file#"$dotfiles_dir"/}")
+        fi
+    done
 fi
 
 sync_preferences() {
@@ -79,13 +92,35 @@ fi
 
 umask 077
 if [[ "$mode" != --sync-cli-settings ]]; then
-    mkdir -p -- "$config_dir/plugins" "$HOME/.ori"
+    mkdir -p -- "$config_dir/plugins" "$config_dir/commands" \
+        "$HOME/.ori" "$HOME/.agents" "$HOME/.claude/skills"
+
+    # An older install linked only this skill. Keep the directory if anything else is in it.
+    shared_skills="$HOME/.agents/skills"
+    legacy_skill="$shared_skills/process-maintenance"
+    if [[ ! -L "$shared_skills" && -L "$legacy_skill" && \
+          "$legacy_skill" -ef "$dotfiles_dir/codex/skills/process-maintenance" ]]; then
+        if (shopt -s dotglob nullglob; entries=("$shared_skills"/*); [[ ${#entries[@]} -eq 1 ]]); then
+            backup_dir=$(mktemp -d "$HOME/.agents/.dotfiles-skills.XXXXXX")
+            mv -- "$shared_skills" "$backup_dir/skills"
+            if ! ln -s -- "$dotfiles_dir/codex/skills" "$shared_skills"; then
+                mv -- "$backup_dir/skills" "$shared_skills"
+                rmdir -- "$backup_dir"
+                exit 1
+            fi
+            rm -- "$backup_dir/skills/process-maintenance"
+            rmdir -- "$backup_dir/skills" "$backup_dir"
+            printf 'Linked %s -> %s\n' "$shared_skills" "$dotfiles_dir/codex/skills"
+        fi
+    fi
 fi
 
 for filename in "${managed_configs[@]}"; do
     source_file="$dotfiles_dir/$filename"
     case "$filename" in
         ori/*) config_file="$HOME/.ori/config.json" ;;
+        codex/skills) config_file="$HOME/.agents/skills" ;;
+        claude/skills/*) config_file="$HOME/.$filename" ;;
         *) config_file="$config_dir/${filename#opencode/}" ;;
     esac
 
@@ -99,6 +134,10 @@ for filename in "${managed_configs[@]}"; do
         sync_preferences "$config_file" "$source_file"
     fi
 
+    if [[ ( "$filename" == opencode/skills || "$filename" == codex/skills ) \
+          && -d "$config_file" && ! -L "$config_file" ]]; then
+        rmdir -- "$config_file" 2>/dev/null || true
+    fi
     if [[ ! -e "$config_file" && ! -L "$config_file" ]]; then
         ln -s -- "$source_file" "$config_file"
     elif [[ -f "$config_file" && ! -L "$config_file" ]] && cmp -s -- "$source_file" "$config_file"; then

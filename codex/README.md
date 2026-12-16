@@ -33,13 +33,9 @@ those managed paths. To do it manually:
 $ ln -s ~/.dotfiles-harrison/compiled/AGENTS.md ~/.codex/AGENTS.md
 ```
 
-For the skill, Codex reads user skills from `$HOME/.agents/skills`. The
-dotfiles copy can be symlinked there:
-
-```bash
-$ mkdir -p ~/.agents/skills
-$ ln -s ~/.dotfiles-harrison/codex/skills/process-maintenance ~/.agents/skills/process-maintenance
-```
+Codex reads personal skills from `~/.agents/skills`. `make install-opencode`
+links that directory to [`codex/skills/`](skills/), which is also visible to
+OpenCode. Add portable skills there as `<name>/SKILL.md`.
 
 Restart Codex after changing global instructions or skill metadata.
 
