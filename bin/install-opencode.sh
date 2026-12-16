@@ -6,6 +6,7 @@ config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 mode="${1:-}"
 managed_configs=(
     opencode/opencode.json
+    opencode/opencode-mem.jsonc
     opencode/plugins/dotfiles-settings-sync
     opencode/plugins/session-preferences
     opencode/cli.json
@@ -18,7 +19,7 @@ if [[ "$mode" == --sync-cli-settings ]]; then
     config_dir="${OPENCODE_CONFIG_DIR:-$config_dir}"
     managed_configs=(opencode/cli.json)
 else
-    for source_file in "$dotfiles_dir"/opencode/commands/*.md; do
+    for source_file in "$dotfiles_dir"/opencode/{deliberation/agents,deliberation/commands,commands}/*.md; do
         if [[ -f "$source_file" ]]; then
             managed_configs+=("${source_file#"$dotfiles_dir"/}")
         fi
@@ -88,11 +89,12 @@ else
     fi
     printf 'Using %s.\n' "$opencode_version"
     bash "$dotfiles_dir/bin/install-ori.sh"
+    bash "$dotfiles_dir/bin/install-agent-notifications.sh"
 fi
 
 umask 077
 if [[ "$mode" != --sync-cli-settings ]]; then
-    mkdir -p -- "$config_dir/plugins" "$config_dir/commands" \
+    mkdir -p -- "$config_dir/plugins" "$config_dir/agents" "$config_dir/commands" \
         "$HOME/.ori" "$HOME/.agents" "$HOME/.claude/skills"
 
     # An older install linked only this skill. Keep the directory if anything else is in it.
@@ -121,6 +123,7 @@ for filename in "${managed_configs[@]}"; do
         ori/*) config_file="$HOME/.ori/config.json" ;;
         codex/skills) config_file="$HOME/.agents/skills" ;;
         claude/skills/*) config_file="$HOME/.$filename" ;;
+        opencode/deliberation/*) config_file="$config_dir/${filename#opencode/deliberation/}" ;;
         *) config_file="$config_dir/${filename#opencode/}" ;;
     esac
 

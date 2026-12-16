@@ -7,6 +7,17 @@
     { "action": "external_directory", "resource": "*", "effect": "ask" }
   ],
   "plugins": [
-    "opencode-handoff@0.7.0"
-  ]
+    "opencode-pr-signature@1.2.2",
+    "opencode-handoff@0.7.0",
+    "opencode-mem@3.1.1"
+  ],
+  "mcp": {
+    "servers": {
+      "deliberation": {
+        "type": "local",
+        "command": ["npx", "-y", "@antonbabenko/deliberation-mcp@4.10.1"],
+        "protocol": "legacy"
+      }
+    }
+  }
 }

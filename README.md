@@ -21,9 +21,12 @@ these dotfiles, both commands are on `PATH`.
 
 On a normal terminal launch, OpenCode opens the session picker. Press **Esc**
 to start from the home screen instead. Launches with `--continue`, `--session`,
-or `--prompt` skip the picker. New sessions without a title get a name like
-`quiet-cedar`. Use `/rename <title>` to give a session your own name, and
-`/close` to close its tab while keeping it in `/sessions`.
+or `--prompt` skip the picker. Use `/new <title>` to create and open a named
+session, or `/new` to prompt for its title. If OpenCode autocompletes `/new`
+on the first **Enter**, press **Enter** again to open the title prompt. Sessions
+created without a title through other entry points get a name like `quiet-cedar`.
+Use `/rename <title>` to change the name, and `/close` to close its tab while
+keeping it in `/sessions`.
 
 Edit the repo files directly or use **Open settings** in the OpenCode terminal.
 The installed terminal plugin saves those changes back to `opencode/cli.json`
@@ -37,6 +40,20 @@ Use `opencode.jsonc` in the same config directory for local overrides, such as
 a model preference or machine-specific MCP settings. `opencode mcp add --global`
 writes to the linked `opencode.json`, so use the local override file for MCP
 entries you don't want in Git.
+
+The global config installs PR Signature, OpenCode Handoff (`/handoff`), and
+OpenCode Memory (`opencode-mem`), and registers the Deliberation MCP server.
+`make install-opencode` also links `opencode-mem`'s [settings](opencode/opencode-mem.jsonc),
+links Deliberation's [commands and agents](opencode/deliberation) from the same
+pinned release, and installs and configures Agent Notifications for silent
+desktop alerts (completion, questions, and errors; permission alerts off).
+On a new Mac, allow **ClaudeNotifier** in **System Settings → Notifications**.
+
+`opencode-mem` keeps its encrypted Turso database local in `~/.opencode-mem/data`
+(with the key at `~/.config/opencode/opencode-mem-db.key`, outside Git), exposes
+a local web UI at `http://127.0.0.1:4747`, and inherits the active session's model
+for background capture. Use `/ask-gpt` with a signed-in Codex CLI or `/ask-all`
+for Deliberation; provider logins and credentials stay on the Mac, outside the repo.
 
 ### Portable skills
 

@@ -1,0 +1,26 @@
+{
+  // Symlinked to ~/.config/opencode/opencode-mem.jsonc by make install-opencode.
+  // Memory shards and the encryption key stay local to each machine (outside dotfiles).
+  "storagePath": "~/.opencode-mem/data",
+  "embeddingModel": "Xenova/nomic-embed-text-v1",
+  "embeddingUseTaskPrefixes": true,
+
+  // Reuse the active OpenCode session's provider and model for background capture/profile updates.
+  "opencodeModel": "inherit",
+  "autoCaptureEnabled": true,
+  "updateOnCaptureEnabled": true,
+  "dreaming": {
+    "enabled": false,
+  },
+
+  "webServerEnabled": true,
+  "webServerHost": "127.0.0.1",
+  "webServerPort": 4747,
+
+  // Auto-generates a local key at ~/.config/opencode/opencode-mem-db.key (mode 0600).
+  "databaseEncryptionEnabled": true,
+  "databaseEncryptionCipher": "aes256gcm",
+
+  // Version is pinned in opencode/opencode.json.
+  "autoUpdate": false,
+}

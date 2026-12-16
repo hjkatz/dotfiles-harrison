@@ -6,7 +6,7 @@
   },
   "animations": true,
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": true,
     "submit_scroll": "bottom",
     "thinking": "hide",
@@ -33,7 +33,7 @@
     "paste": "compact"
   },
   "attention": {
-    "notifications": true,
+    "notifications": false,
     "sound": false
   },
   "terminal": {
