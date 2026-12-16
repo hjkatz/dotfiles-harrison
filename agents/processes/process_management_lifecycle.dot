@@ -1,6 +1,6 @@
 // See: https://dreampuf.github.io/GraphvizOnline
 // Title: Meta-Processes for Maintaining and Extending Process Documentation
-digraph CLAUDE_PROCESS_LIFECYCLE {
+digraph PROCESS_LIFECYCLE {
     graph [bgcolor="#f8f9fa", pad=0.5, rankdir=TB];
     node [fontname="Helvetica", fontsize=10];
     edge [fontname="Helvetica", fontsize=9];

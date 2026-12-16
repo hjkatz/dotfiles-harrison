@@ -180,9 +180,10 @@ function compile_file() {
         [[ "$ENABLE_DEBUGGING" == "true" ]] && color_echo yellow "🔄 Compiling template $file synchronously..."
 
         mkdir -p "$(dirname "$checksum_file")"
-        _async_compile_template "$template" "$compiled" "$checksum_file" "$result_file"
+        local compile_status=0
+        _async_compile_template "$template" "$compiled" "$checksum_file" "$result_file" || compile_status=$?
         _check_async_template_results "$file"
-        return $?
+        return "$compile_status"
     fi
 
     # Check if compiled file exists and is recent

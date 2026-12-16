@@ -10,8 +10,8 @@ from pathlib import Path
 
 DOT_FILE_ORDER = [
     "main_processes.dot",
-    "claude_processes.dot",
-    "claude_tools_management.dot",
+    "process_maintenance.dot",
+    "tool_management.dot",
     "language_shell.dot",
     "language_golang.dot",
     "language_python.dot",
@@ -52,7 +52,7 @@ def esc(text: str) -> str:
     return text.replace("\\", "\\\\").replace("`", "\\`")
 
 
-def compile_dot(dot_path: Path, source_root: Path) -> str:
+def compile_dot(dot_path: Path, checkout: Path) -> str:
     graph_name = dot_path.stem
     clusters: list[dict[str, object]] = []
     current: dict[str, object] | None = None
@@ -104,11 +104,11 @@ def compile_dot(dot_path: Path, source_root: Path) -> str:
             current = None
             pending_cluster = None
 
-    rel_source = dot_path.relative_to(source_root.parent)
+    source = dot_path.relative_to(checkout) if dot_path.is_relative_to(checkout) else dot_path
     out: list[str] = [
         f"# {graph_name.replace('_', ' ').title()}",
         "",
-        f"> Generated from `{rel_source}`. Edit the `.dot` source, then run `$ ~/.dotfiles-harrison/bin/compile-model-context`.",
+        f"> Generated from `{source}`. Edit the `.dot` source, then run `bin/compile-model-context` from the dotfiles checkout.",
         "",
     ]
 
@@ -155,15 +155,23 @@ def compile_dot(dot_path: Path, source_root: Path) -> str:
 
 
 def main() -> int:
+    checkout = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dot-root", default=str(Path.home() / ".dotfiles-harrison" / "claude"))
-    parser.add_argument("--out-root", default=str(Path.home() / ".dotfiles-harrison" / "compiled" / "dsl"))
+    parser.add_argument("--dot-root", default=checkout / "agents" / "processes")
+    parser.add_argument("--out-root", default=checkout / "compiled" / "dsl")
     args = parser.parse_args()
 
     dot_root = Path(args.dot_root).expanduser().resolve()
     out_root = Path(args.out_root).expanduser().resolve()
-    out_root.mkdir(parents=True, exist_ok=True)
+    ordered_names = {name: index for index, name in enumerate(DOT_FILE_ORDER)}
+    dot_paths = sorted(
+        dot_root.glob("*.dot"),
+        key=lambda path: (ordered_names.get(path.name, len(ordered_names)), path.name),
+    )
+    if not dot_paths:
+        parser.error(f"No DOT workflows found under {dot_root}")
 
+    out_root.mkdir(parents=True, exist_ok=True)
     index_lines = [
         "# Shared Process DSL",
         "",
@@ -173,17 +181,11 @@ def main() -> int:
         "",
     ]
 
-    ordered_names = {name: index for index, name in enumerate(DOT_FILE_ORDER)}
-    dot_paths = sorted(
-        dot_root.glob("*.dot"),
-        key=lambda path: (ordered_names.get(path.name, len(ordered_names)), path.name),
-    )
-
     for dot_path in dot_paths:
-        markdown = compile_dot(dot_path, dot_root)
+        markdown = compile_dot(dot_path, checkout)
         out_path = out_root / f"{dot_path.stem}.md"
         out_path.write_text(markdown)
-        index_lines.append(f"- `{out_path.name}` - generated from `{dot_path.name}`")
+        index_lines.append(f"- [{out_path.name}]({out_path.name}) - generated from `{dot_path.name}`")
 
     (out_root / "README.md").write_text("\n".join(index_lines).rstrip() + "\n")
     return 0

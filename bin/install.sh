@@ -31,27 +31,6 @@ symlink () {
   ln -s -f -v $DEFAULT_DOTFILES_HOME/$from $HOME/$from
 }
 
-force_symlink_to () {
-  local source="$1"
-  local target="$2"
-
-  case "$target" in
-    "$HOME/.claude/"*|"$HOME/.codex/"*|"$HOME/.agents/skills/"*) ;;
-    *)
-      color_echo red "  ❌ Refusing to force-link unmanaged target: $target"
-      return 1
-      ;;
-  esac
-
-  if [[ -e "$target" || -L "$target" ]]; then
-    color_echo yellow "  ⚠️  Replacing existing $target"
-    rm -rf -- "$target"
-  fi
-
-  color_echo cyan "  🔗 Linking $target"
-  ln -s -v "$source" "$target"
-}
-
 echo "────────────────────────────────────"
 color_echo purple "📦 Dotfiles Installation"
 echo "────────────────────────────────────"
@@ -72,19 +51,12 @@ mkdir -p ~/.config/nvim
 ln -s -f -v $DEFAULT_DOTFILES_HOME/init.lua ~/.config/nvim/init.lua
 
 echo
-color_echo cyan "🧩 Compiling prompt/context templates..."
+color_echo cyan "🧩 Compiling the Git configuration..."
 if command -v zsh >/dev/null 2>&1; then
-    "$DEFAULT_DOTFILES_HOME/bin/compile-model-context"
-    color_echo green "  ✅ Templates compiled"
+    "$DEFAULT_DOTFILES_HOME/bin/compile-model-context" gitconfig
 else
     color_echo yellow "  ⚠️  zsh not available, skipping template compilation"
 fi
-
-echo
-color_echo cyan "🤖 Setting up Claude config..."
-# Create Claude config directory and symlink our CLAUDE.md
-mkdir -p ~/.claude
-force_symlink_to "$DEFAULT_DOTFILES_HOME/compiled/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 
 echo
 color_echo cyan "🪝 Merging Claude hooks into ~/.claude/settings.json..."
@@ -99,6 +71,7 @@ if [[ ! -f "$hooks_fragment" ]]; then
 elif ! command -v jq >/dev/null 2>&1; then
     color_echo red "  ❌ jq not installed — cannot merge hooks. Install jq and re-run 'make install'."
 else
+    mkdir -p -- "${claude_settings%/*}"
     [[ -f "$claude_settings" ]] || echo '{}' > "$claude_settings"
     tmp_settings="$(mktemp)"
     # Deep-merge: for each event in the fragment, append any hook blocks that
@@ -151,12 +124,7 @@ else
 fi
 
 echo
-color_echo cyan "🤖 Setting up Codex config..."
-mkdir -p ~/.codex
-force_symlink_to "$DEFAULT_DOTFILES_HOME/compiled/AGENTS.md" "$HOME/.codex/AGENTS.md"
-
-echo
-color_echo cyan "🤖 Setting up OpenCode and Ori..."
+color_echo cyan "🤖 Setting up shared agent context, OpenCode, and Ori..."
 bash "$DEFAULT_DOTFILES_HOME/bin/install-opencode.sh"
 
 echo

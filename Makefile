@@ -40,8 +40,12 @@ install: ## Install dotfiles (create symlinks and setup)
 	$(call color_echo,$(GREEN),✅ Installation complete!)
 
 .PHONY: install-opencode
-install-opencode: ## Install OpenCode and Ori, then link their configs
+install-opencode: ## Install OpenCode and Ori with shared agent context
 	@bash bin/install-opencode.sh
+
+.PHONY: install-agent-context
+install-agent-context: ## Build and link shared agent instructions and skills
+	@bash bin/install-agent-context.sh
 
 .PHONY: install-ori
 install-ori: ## Install the OpenRouter launcher on its own
@@ -57,7 +61,7 @@ update: ## Update dotfiles from git and refresh configuration
 	@git fetch origin
 	@git pull origin master
 	@if command -v zsh >/dev/null 2>&1; then \
-		$(DOTFILES_HOME)/bin/compile-model-context; \
+		bin/compile-model-context gitconfig && bash bin/install-agent-context.sh; \
 	fi
 	$(call color_echo,$(GREEN),✅ Update complete!)
 
@@ -91,13 +95,8 @@ uninstall: ## Remove dotfiles symlinks (restore backup if available)
 	@read -p "Are you sure? (y/N): " confirm; \
 	if [[ $$confirm == [yY] || $$confirm == [yY][eE][sS] ]]; then \
 		rm -f $(HOME)/.zshrc $(HOME)/.vimrc $(HOME)/.gitconfig $(HOME)/.psqlrc; \
-		rm -f $(HOME)/.vim $(HOME)/.config/nvim/init.lua $(HOME)/.claude/CLAUDE.md; \
-		rm -f $(HOME)/.codex/AGENTS.md; \
-		if [[ -L "$(HOME)/.agents/skills" && "$(HOME)/.agents/skills" -ef "$(DOTFILES_HOME)/codex/skills" ]]; then \
-			rm -f "$(HOME)/.agents/skills"; \
-		elif [[ ! -L "$(HOME)/.agents/skills" && -L "$(HOME)/.agents/skills/process-maintenance" && "$(HOME)/.agents/skills/process-maintenance" -ef "$(DOTFILES_HOME)/codex/skills/process-maintenance" ]]; then \
-			rm -f "$(HOME)/.agents/skills/process-maintenance"; \
-		fi; \
+		rm -f $(HOME)/.vim $(HOME)/.config/nvim/init.lua; \
+		bash bin/install-agent-context.sh --uninstall || exit $$?; \
 		if [[ -f $(HOME)/.zshrc_local ]]; then \
 			echo "Restoring backup from ~/.zshrc_local"; \
 			tail -n +2 $(HOME)/.zshrc_local > $(HOME)/.zshrc; \
@@ -125,21 +124,7 @@ status: ## Show dotfiles status and diagnostics
 			echo -e "  $(RED)❌ $$file (missing)$(RESET)"; \
 		fi; \
 	done
-	@if [[ -L $(HOME)/.claude/CLAUDE.md ]]; then \
-		echo -e "  $(GREEN)✅ .claude/CLAUDE.md → $$(readlink $(HOME)/.claude/CLAUDE.md)$(RESET)"; \
-	else \
-		echo -e "  $(RED)❌ .claude/CLAUDE.md (missing)$(RESET)"; \
-	fi
-	@if [[ -L $(HOME)/.codex/AGENTS.md ]]; then \
-		echo -e "  $(GREEN)✅ .codex/AGENTS.md → $$(readlink $(HOME)/.codex/AGENTS.md)$(RESET)"; \
-	else \
-		echo -e "  $(RED)❌ .codex/AGENTS.md (missing)$(RESET)"; \
-	fi
-	@if [[ -L $(HOME)/.agents/skills ]]; then \
-		echo -e "  $(GREEN)✅ .agents/skills → $$(readlink $(HOME)/.agents/skills)$(RESET)"; \
-	else \
-		echo -e "  $(RED)❌ .agents/skills (not linked)$(RESET)"; \
-	fi
+	@bash bin/install-agent-context.sh --status
 	@echo
 	@if command -v zsh >/dev/null 2>&1; then \
 		echo "Async Jobs:"; \
@@ -215,7 +200,7 @@ test: ## Run basic tests and validation
 		echo "  Zsh not available, skipping syntax check"; \
 	fi
 	@echo "Checking symlink targets..."
-	@for file in .zshrc .vimrc .gitconfig .psqlrc .codex/AGENTS.md .claude/CLAUDE.md .agents/skills; do \
+	@for file in .zshrc .vimrc .gitconfig .psqlrc; do \
 		if [[ ! -L $(HOME)/$$file ]]; then \
 			echo -e "  $(RED)❌ Missing managed symlink: $$file$(RESET)"; \
 			exit 1; \
@@ -228,6 +213,7 @@ test: ## Run basic tests and validation
 			echo -e "  $(GREEN)✅ $$file$(RESET)"; \
 		fi; \
 	done
+	@bash bin/install-agent-context.sh --check
 	$(call color_echo,$(GREEN),✅ All tests passed!)
 
 .PHONY: doctor

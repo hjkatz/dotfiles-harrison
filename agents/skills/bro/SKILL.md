@@ -1,19 +1,17 @@
 ---
 name: bro
-description: "Re-explain the previous assistant message, or any text typed after the command, in a much simpler way. For when a reply made you go 'bro what'. Use /bro for a plain-language version of the last answer, or /bro <text> to simplify a pasted paragraph, error, email, or doc."
+description: "Re-explain the previous assistant message or text supplied with the bro skill in plain language. Use when a reply made the user go 'bro what' or when asked to simplify a pasted paragraph, error, email, or doc."
 license: MIT
 ---
 
-# /bro — say it simpler
-
-The user just typed `/bro`, maybe with some text after it.
+# Bro — say it simpler
 
 **Your job:** re-explain the input in a much simpler way, like you're explaining it to a smart friend over a beer.
 
 **What the input is:**
 
-- If there is text after `/bro`, that text is the input. It can be anything the user pasted: a paragraph, an error message, an email, a doc, legalese.
-- If there is nothing after `/bro`, the input is YOUR most recent assistant message. It didn't land: too dense, too jargon-heavy, or too formal.
+- If the user supplied text with the request, that text is the input. It can be anything the user pasted: a paragraph, an error message, an email, a doc, legalese.
+- Otherwise, the input is YOUR most recent assistant message. It didn't land: too dense, too jargon-heavy, or too formal.
 
 ## Rules
 

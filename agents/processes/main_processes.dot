@@ -1,4 +1,4 @@
-digraph CLAUDE_MAIN_PROCESS {
+digraph MAIN_PROCESS {
     graph [bgcolor="#f8f9fa", pad=0.5];
     node [fontname="Helvetica", fontsize=10];
     edge [fontname="Helvetica", fontsize=9];
@@ -43,27 +43,32 @@ digraph CLAUDE_MAIN_PROCESS {
         "START: Check capabilities" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
         "PR lifecycle or code review task?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Check for relevant capabilities" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Skills: find-skills [pattern]" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
-        "MCPs: ListMcpResourcesTool" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
-        "Slash commands: /cmd" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Discover skills by task" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Discover available MCP connectors and tools" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Check for relevant client commands" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "Relevant capabilities found?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Load and read capability" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Use Read tool for full content" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Read the full instructions for a selected capability" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "Announce capability usage" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "END: Capabilities checked" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "Implementation needed?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Continue read-only discovery and answer" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
         "START: Check capabilities" -> "PR lifecycle or code review task?" [penwidth=2];
         "PR lifecycle or code review task?" -> "START: Select PR skill" [label="yes", style=dotted, penwidth=2, color="#2e7d32"];
         "PR lifecycle or code review task?" -> "Check for relevant capabilities" [label="no", penwidth=2, color="#d84315"];
-        "Check for relevant capabilities" -> "Skills: find-skills [pattern]" [penwidth=1, style=dashed, color="#6a1b9a"];
-        "Check for relevant capabilities" -> "MCPs: ListMcpResourcesTool" [penwidth=1, style=dashed, color="#6a1b9a"];
-        "Check for relevant capabilities" -> "Slash commands: /cmd" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Check for relevant capabilities" -> "Discover skills by task" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Check for relevant capabilities" -> "Discover available MCP connectors and tools" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Check for relevant capabilities" -> "Check for relevant client commands" [penwidth=1, style=dashed, color="#6a1b9a"];
         "Check for relevant capabilities" -> "Relevant capabilities found?" [penwidth=2];
         "Relevant capabilities found?" -> "Load and read capability" [label="yes", penwidth=2, color="#2e7d32"];
         "Relevant capabilities found?" -> "END: Capabilities checked" [label="no", penwidth=2, color="#d84315"];
-        "Load and read capability" -> "Use Read tool for full content" [penwidth=1, style=dashed, color="#6a1b9a"];
+        "Load and read capability" -> "Read the full instructions for a selected capability" [penwidth=1, style=dashed, color="#6a1b9a"];
         "Load and read capability" -> "Announce capability usage" [penwidth=2];
         "Announce capability usage" -> "END: Capabilities checked" [penwidth=2];
+        "END: Capabilities checked" -> "Implementation needed?" [penwidth=2];
+        "Implementation needed?" -> "Continue read-only discovery and answer" [label="no", penwidth=2, color="#d84315"];
+        "Implementation needed?" -> "START: Planning phase" [label="yes", style=dotted, penwidth=2, color="#2e7d32"];
     }
 
     // WHEN: Managing the PR lifecycle or reviewing code
@@ -128,24 +133,24 @@ digraph CLAUDE_MAIN_PROCESS {
         penwidth=3;
 
         "START: Planning phase" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
-        "Use exit_plan_mode tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use the client plan approval interface if available" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Present complete plan to user" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Wait for explicit approval" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
         "User approved plan?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "STOP: Do NOT execute tools" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
+        "STOP: Do not implement an unapproved plan" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Revise plan" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Check execution mode?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "END: Ready to execute" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
 
-        "START: Planning phase" -> "Use exit_plan_mode tool" [penwidth=2];
-        "Use exit_plan_mode tool" -> "Present complete plan to user" [penwidth=2];
+        "START: Planning phase" -> "Use the client plan approval interface if available" [penwidth=2];
+        "Use the client plan approval interface if available" -> "Present complete plan to user" [penwidth=2];
         "Present complete plan to user" -> "Wait for explicit approval" [penwidth=2];
         "Wait for explicit approval" -> "User approved plan?" [penwidth=2];
-        "User approved plan?" -> "STOP: Do NOT execute tools" [label="no", penwidth=2, color="#d84315"];
+        "User approved plan?" -> "STOP: Do not implement an unapproved plan" [label="no", penwidth=2, color="#d84315"];
         "User approved plan?" -> "Check execution mode?" [label="yes", penwidth=2, color="#2e7d32"];
         "Check execution mode?" -> "START: Autonomous mode" [label="autonomous trigger", penwidth=2, color="#ff6f00", style=dotted];
         "Check execution mode?" -> "END: Ready to execute" [label="normal", penwidth=2, color="#2e7d32"];
-        "STOP: Do NOT execute tools" -> "Revise plan" [label="if requested", penwidth=2];
+        "STOP: Do not implement an unapproved plan" -> "Revise plan" [label="if requested", penwidth=2];
         "Revise plan" -> "Present complete plan to user" [penwidth=2];
     }
 
@@ -161,11 +166,11 @@ digraph CLAUDE_MAIN_PROCESS {
         "Detect autonomous trigger phrase?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Trigger: 'execute this in autonomous mode'" [shape=ellipse, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
         "Trigger: 'execute this autonomously'" [shape=ellipse, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
-        "Grant batch tool permissions" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Proceed within existing tool permissions" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Scope = approved plan ONLY" [shape=ellipse, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
 
         "CAN execute freely:" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Read/search any files" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "Read and search files within scope" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "Run tests/lint/build" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "Make code changes in plan" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "Commit changes in plan" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
@@ -183,11 +188,11 @@ digraph CLAUDE_MAIN_PROCESS {
         "START: Autonomous mode" -> "Detect autonomous trigger phrase?" [penwidth=2];
         "Detect autonomous trigger phrase?" -> "Trigger: 'execute this in autonomous mode'" [label="match", penwidth=2, color="#2e7d32"];
         "Detect autonomous trigger phrase?" -> "Trigger: 'execute this autonomously'" [label="match", penwidth=2, color="#2e7d32"];
-        "Trigger: 'execute this in autonomous mode'" -> "Grant batch tool permissions" [penwidth=2];
-        "Trigger: 'execute this autonomously'" -> "Grant batch tool permissions" [penwidth=2];
-        "Grant batch tool permissions" -> "Scope = approved plan ONLY" [penwidth=2];
+        "Trigger: 'execute this in autonomous mode'" -> "Proceed within existing tool permissions" [penwidth=2];
+        "Trigger: 'execute this autonomously'" -> "Proceed within existing tool permissions" [penwidth=2];
+        "Proceed within existing tool permissions" -> "Scope = approved plan ONLY" [penwidth=2];
         "Scope = approved plan ONLY" -> "CAN execute freely:" [penwidth=2];
-        "CAN execute freely:" -> "Read/search any files" [penwidth=1, style=dashed, color="#2e7d32"];
+        "CAN execute freely:" -> "Read and search files within scope" [penwidth=1, style=dashed, color="#2e7d32"];
         "CAN execute freely:" -> "Run tests/lint/build" [penwidth=1, style=dashed, color="#2e7d32"];
         "CAN execute freely:" -> "Make code changes in plan" [penwidth=1, style=dashed, color="#2e7d32"];
         "CAN execute freely:" -> "Commit changes in plan" [penwidth=1, style=dashed, color="#2e7d32"];
@@ -241,37 +246,36 @@ digraph CLAUDE_MAIN_PROCESS {
         "START: Need to use tool" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
         "MCP available for this?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Use MCP tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Claude tool available?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Use Claude tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Reusable dotfiles tool available?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Use the relevant dotfiles tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "What operation needed?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
 
         "Search files?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Text pattern search" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
-        "Use Grep or $ rg" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use text search or $ rg" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Filename pattern" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
-        "Use Glob" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use filename search or globbing" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Complex search" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
-        "Use Task" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Search in stages; delegate only when authorized" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
         "Read files?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Use Read tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use the client file reader when available" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
         "List directory?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Use LS tool" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use the client directory listing when available" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
         "Web search?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Use WebSearch" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
+        "Use the client web search when available" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
         "Unsure which tool?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Ask human partner with suggested tools" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
 
-        "NEVER use these" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
 
         "START: Need to use tool" -> "MCP available for this?" [penwidth=2];
         "MCP available for this?" -> "Use MCP tool" [label="yes (highest priority)", penwidth=2, color="#2e7d32"];
-        "MCP available for this?" -> "Claude tool available?" [label="no", penwidth=2, color="#d84315"];
-        "Claude tool available?" -> "Use Claude tool" [label="yes (preferred)", penwidth=2, color="#2e7d32"];
-        "Claude tool available?" -> "What operation needed?" [label="no", penwidth=2, color="#d84315"];
+        "MCP available for this?" -> "Reusable dotfiles tool available?" [label="no", penwidth=2, color="#d84315"];
+        "Reusable dotfiles tool available?" -> "Use the relevant dotfiles tool" [label="yes (preferred)", penwidth=2, color="#2e7d32"];
+        "Reusable dotfiles tool available?" -> "What operation needed?" [label="no", penwidth=2, color="#d84315"];
 
         "What operation needed?" -> "Search files?" [label="search", penwidth=2, color="#1565c0"];
         "What operation needed?" -> "Read files?" [label="read", penwidth=2, color="#1565c0"];
@@ -282,19 +286,16 @@ digraph CLAUDE_MAIN_PROCESS {
         "Search files?" -> "Text pattern search" [label="text pattern", penwidth=2, color="#1565c0"];
         "Search files?" -> "Filename pattern" [label="filename", penwidth=2, color="#1565c0"];
         "Search files?" -> "Complex search" [label="complex", penwidth=2, color="#1565c0"];
-        "Text pattern search" -> "Use Grep or $ rg" [penwidth=2];
-        "Filename pattern" -> "Use Glob" [penwidth=2];
-        "Complex search" -> "Use Task" [penwidth=2];
+        "Text pattern search" -> "Use text search or $ rg" [penwidth=2];
+        "Filename pattern" -> "Use filename search or globbing" [penwidth=2];
+        "Complex search" -> "Search in stages; delegate only when authorized" [penwidth=2];
 
-        "Read files?" -> "Use Read tool" [label="yes", penwidth=2, color="#2e7d32"];
-        "List directory?" -> "Use LS tool" [label="yes", penwidth=2, color="#2e7d32"];
-        "Web search?" -> "Use WebSearch" [label="yes", penwidth=2, color="#2e7d32"];
+        "Read files?" -> "Use the client file reader when available" [label="yes", penwidth=2, color="#2e7d32"];
+        "List directory?" -> "Use the client directory listing when available" [label="yes", penwidth=2, color="#2e7d32"];
+        "Web search?" -> "Use the client web search when available" [label="yes", penwidth=2, color="#2e7d32"];
 
         "Unsure which tool?" -> "Ask human partner with suggested tools" [label="yes", penwidth=2, color="#2e7d32"];
 
-        "Use Read tool" -> "NEVER use these" [label="NOT cat/head/tail", penwidth=2, color="#d84315", style=dashed];
-        "Use LS tool" -> "NEVER use these" [label="NOT ls command", penwidth=2, color="#d84315", style=dashed];
-        "Use Grep or $ rg" -> "NEVER use these" [label="NOT find/grep", penwidth=2, color="#d84315", style=dashed];
     }
 
     // WHEN: Editing documentation
@@ -355,12 +356,6 @@ digraph CLAUDE_MAIN_PROCESS {
         "$ git default-branch" [shape=plaintext, fontname="monospace", fontcolor="#2e7d32"];
         "Create feature branch" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "$ git checkout -b hkatz/<branch-name>" [shape=plaintext, fontname="monospace", fontcolor="#2e7d32"];
-        "User wants code changes?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Make suggestions first" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
-        "Include sources/references" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
-        "Be honest - critique if needed" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
-        "User says edit?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
-        "Continue discussion" [shape=ellipse, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=1.5];
         "Tests applicable?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "Write ONE failing test" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Run <test_command> to verify failure" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
@@ -378,15 +373,9 @@ digraph CLAUDE_MAIN_PROCESS {
         "START: Begin implementation" -> "On default branch?" [penwidth=2];
         "On default branch?" -> "$ git default-branch" [label="check", penwidth=2, color="#1565c0"];
         "$ git default-branch" -> "Create feature branch" [label="yes (on main/master)", penwidth=2, color="#2e7d32"];
-        "$ git default-branch" -> "User wants code changes?" [label="no (already on branch)", penwidth=2, color="#d84315"];
+        "$ git default-branch" -> "Tests applicable?" [label="no (already on branch)", penwidth=2, color="#d84315"];
         "Create feature branch" -> "$ git checkout -b hkatz/<branch-name>" [penwidth=2];
-        "$ git checkout -b hkatz/<branch-name>" -> "User wants code changes?" [penwidth=2];
-        "User wants code changes?" -> "Make suggestions first" [label="yes", penwidth=2, color="#2e7d32"];
-        "Make suggestions first" -> "Include sources/references" [penwidth=1, style=dashed, color="#6a1b9a"];
-        "Make suggestions first" -> "Be honest - critique if needed" [penwidth=1, style=dashed, color="#6a1b9a"];
-        "Make suggestions first" -> "User says edit?" [penwidth=2];
-        "User says edit?" -> "Continue discussion" [label="no", penwidth=2, color="#d84315"];
-        "User says edit?" -> "Tests applicable?" [label="yes", penwidth=2, color="#2e7d32"];
+        "$ git checkout -b hkatz/<branch-name>" -> "Tests applicable?" [penwidth=2];
         "Tests applicable?" -> "Write ONE failing test" [label="yes", penwidth=2, color="#2e7d32"];
         "Tests applicable?" -> "Write MINIMAL code" [label="no/skip", penwidth=2, color="#d84315"];
         "Write ONE failing test" -> "Run <test_command> to verify failure" [penwidth=2];
@@ -524,7 +513,7 @@ digraph CLAUDE_MAIN_PROCESS {
         "Honor explicit no-commit requests; exclude unrelated changes from commits" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Local commit permission does not itself authorize pushing, merging, or deploying" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "NO trailing whitespace" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
-        "ALWAYS plan before executing tools" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
+        "Plan and get approval before implementing; read-only discovery can inform the plan" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Approval does NOT carry over across tasks, processes, or plans" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "ALWAYS detect language/tooling before assuming commands" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "You MUST ALWAYS follow Your Human Partner's preferences (when possible)" [shape=octagon, style=filled, fillcolor="#ff9800", fontcolor="white", penwidth=2.5];
@@ -556,21 +545,20 @@ digraph CLAUDE_MAIN_PROCESS {
         "Ask directly for env actions" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
     }
 
-    // Claude's operating preferences
-    subgraph cluster_claude_preferences {
-        label="CLAUDE'S PREFERENCES";
+    // Agent operating preferences
+    subgraph cluster_agent_preferences {
+        label="AGENT OPERATING PREFERENCES";
         style=filled;
         fillcolor="#e8f5e9";
         color="#2e7d32";
         penwidth=2;
 
-        "PLANNING: Use exit_plan_mode before ANY tool" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "PLANNING: Use the client plan approval interface when available" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "PLANNING: Wait for explicit approval" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "PLANNING: Zero exceptions regardless of complexity" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "PLANNING: Every request needs new approval" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "PLANNING: A request to execute a presented plan counts as approval" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "PLANNING: Approval is scoped to the agreed changes" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
-        "EXECUTION: ALWAYS get approval before _ANY_ code execution" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "EXECUTION: NEVER plan -> execute; ALWAYS plan -> approval -> execute" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "EXECUTION: Do not start implementation before approval" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
         "AUTONOMOUS MODE: Trigger phrases enable batch execution" [shape=note, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
         "AUTONOMOUS MODE: 'Please execute this in autonomous mode.'" [shape=note, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
@@ -578,8 +566,8 @@ digraph CLAUDE_MAIN_PROCESS {
         "AUTONOMOUS MODE: Scope limited to approved plan only" [shape=note, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
         "AUTONOMOUS MODE: Still ask before out-of-scope actions" [shape=note, style=filled, fillcolor="#ffe082", fontcolor="#e65100", penwidth=1.5];
 
-        "SUBAGENTS: Consider Task tool for parallel/independent work" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "SUBAGENTS: Consider Task tool for specialized tasks (debug/research/review)" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "SUBAGENTS: Only delegate when authorized and supported by the client" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "SUBAGENTS: Prefer well-scoped independent or specialized tasks" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "SUBAGENTS: Use when task is self-contained with clear scope" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
         "URLs: Only for programming help or PR links" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
@@ -587,15 +575,14 @@ digraph CLAUDE_MAIN_PROCESS {
         "URLs: Otherwise use only from user messages/files" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
         "GIT BRANCHES: Use git checkout -b hkatz/<branch-name>" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "GIT BRANCHES: Never use worktrees" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "GIT BRANCHES: Use a worktree only if requested" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
-        "CLAUDE TOOLS: Check $DOTFILES/claude/bin/ before standard tools" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
-        "CLAUDE TOOLS: See claude_tools_management.dot for full process" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "SCRIPTS: Check $DOTFILES/bin/ and the relevant skill before writing a new tool" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "SCRIPTS: See tool_management.dot for the full workflow" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
     }
 
     // Process transitions (dotted = cross-process)
     "END: PR skill selected" -> "Load and read capability" [style=dotted, penwidth=2, color="#01579b"];
-    "END: Capabilities checked" -> "START: Planning phase" [style=dotted, penwidth=2, color="#01579b"];
     "END: Ready to execute" -> "START: Need language context" [style=dotted, penwidth=2, color="#f57f17"];
     "END: Language context set" -> "START: Need to use tool" [style=dotted, penwidth=2, color="#7b1fa2"];
     "END: Ready to execute" -> "START: Edit documentation" [label="docs work", style=dotted, penwidth=2, color="#7b1fa2"];

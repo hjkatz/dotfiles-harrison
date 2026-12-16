@@ -1,5 +1,5 @@
 // See: https://dreampuf.github.io/GraphvizOnline/?engine=dot
-// Title: Pattern Discovery Process that teaches Claude how to discover and document patterns into new processes
+// Title: Pattern Discovery Process that teaches agents how to discover and document patterns into new processes
 digraph PATTERN_DISCOVERY {
     graph [bgcolor="#f8f9fa", pad=0.5];
     node [fontname="Helvetica", fontsize=10];

@@ -111,7 +111,7 @@ digraph STYLE_GUIDE {
         "Ask before coding" [shape=box, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", fontsize=9, penwidth=1.5];
         "Include sources" [shape=box, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", fontsize=9, penwidth=1.5];
 
-        // Claude preferences (light green)
+        // Agent preferences (light green)
         "Plan before executing" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", fontsize=9, penwidth=1.5];
         "Wait for approval" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", fontsize=9, penwidth=1.5];
         "Never guess URLs" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", fontsize=9, penwidth=1.5];

@@ -10,6 +10,13 @@ This repo holds customizations for many programs and environments.
 * Custom Commands
 * Custom Functions
 
+## Agent instructions and skills
+
+Run `make install-agent-context` to build and link shared guidance and skills
+without installing any coding client. Edit [shared instructions](agents/AGENTS.md.template),
+[workflows](agents/processes/), and [skills](agents/skills/) in one place.
+See the [agent setup guide](agents/README.md) for client discovery and migration.
+
 ## OpenCode
 
 Run `make install-opencode` to install OpenCode 2 and Ori, OpenRouter's launcher,
@@ -55,23 +62,9 @@ a local web UI at `http://127.0.0.1:4747`, and inherits the active session's mod
 for background capture. Use `/ask-gpt` with a signed-in Codex CLI or `/ask-all`
 for Deliberation; provider logins and credentials stay on the Mac, outside the repo.
 
-### Portable skills
-
-`make install-opencode` links the global OpenCode skills directory to
-[`opencode/skills/`](opencode/skills/) and `~/.agents/skills` to
-[`codex/skills/`](codex/skills/), which both Codex and OpenCode read. Personal
-skills installed into those locations appear in this checkout; commit the skill
-folder and its supporting files to bring it to another machine. Existing
-nonempty skill directories with unrelated files are kept in place.
-
-For Claude Code, put each portable skill in [`claude/skills/`](claude/skills/)
-as `<name>/SKILL.md` and rerun `make install-opencode` to link it into
-`~/.claude/skills`. Claude's synced skills and work-managed skill sources
-stay in their existing locations.
-
-The shared [`bro` skill](codex/skills/bro) is from [bro-skill](https://github.com/luchasarie/bro-skill/tree/6c08e7ee5eb8ef8b9bf0588d400170654abc256b).
-Use `/bro` in OpenCode or Claude Code to simplify the last answer, or
-`/bro <text>` to simplify pasted text. In Codex, use `$bro`.
+`make install-opencode` also installs the shared agent context. OpenCode loads it
+alongside its own global `AGENTS.md` and discovers portable skills via
+`~/.agents/skills`. Install OpenCode-only skills under [`opencode/skills/`](opencode/skills/).
 
 ### Defaults
 

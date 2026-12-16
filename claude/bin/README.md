@@ -92,5 +92,5 @@ tool-name [args]
 
 ## See Also
 
-- Process documentation: `/Users/harrison.katz/.dotfiles-harrison/claude/claude_tools_management.dot`
-- Style guide: `/Users/harrison.katz/.dotfiles-harrison/claude/style_guide.dot`
+- [Shared tools workflow](../../agents/processes/tool_management.dot)
+- [DOT style guide](../../agents/processes/style_guide.dot)

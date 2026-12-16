@@ -1,20 +1,7 @@
-# Reload DSL Command
+# Reload the agent workflows
 
-Please reload all my DSL (Domain Specific Language) process files from my dotfiles.
-
-Read and internalize these files:
-- @/Users/harrison.katz/.dotfiles-harrison/claude/style_guide.dot
-- @/Users/harrison.katz/.dotfiles-harrison/claude/process_management_lifecycle.dot
-- @/Users/harrison.katz/.dotfiles-harrison/claude/new_process_triggers.dot
-- @/Users/harrison.katz/.dotfiles-harrison/claude/pattern_discovery.dot
-- @/Users/harrison.katz/.dotfiles-harrison/claude/main_processes.dot
-
-Also re-read my main CLAUDE.md file:
-- @/Users/harrison.katz/.claude/CLAUDE.md
-
-After reading, confirm:
-1. What new patterns or processes you've learned
-2. Any changes to existing processes
-3. That you're ready to work according to the updated DSL
-
-Keep your confirmation brief - just acknowledge what changed.
+Reload the shared instructions at `~/.agents/dotfiles/AGENTS.md` and the Claude
+Code instructions at `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md`.
+Use the workflow reference index and the `process-maintenance` skill to re-read
+the main workflow, the process maintenance guide, and the DOT style guide.
+Briefly report what changed.

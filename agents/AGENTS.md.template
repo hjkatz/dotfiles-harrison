@@ -1,0 +1,19 @@
+# {{AI_HUMAN_NAME}}'s agent instructions
+
+Generated from `{{DOTFILES}}/agents/AGENTS.md.template`.
+
+- Keep answers direct, technically precise, and within scope. Say when evidence is missing and cite sources when they help.
+- Use the active client's skills, connectors, and dedicated tools. Follow its permissions and applicable repository and work guidance. Use `{{AI_HUMAN_WORK_EMAIL}}` when a work connector explicitly needs an email.
+- Do read-only discovery to understand a request. Before implementing changes, present the plan and get explicit approval for that scope. A request to execute an already presented plan counts as approval. Use the client's plan approval interface when available.
+- If asked to execute autonomously, finish the approved scope without asking about routine steps. Client permissions still apply. Ask before expanding scope or taking unapproved destructive actions.
+- Identify the project's language, tooling, and test entry points before assuming commands. Match repository conventions, make focused edits, run applicable checks, and report what was verified.
+- When branching from the default branch, use `hkatz/<topic>`; don't create a worktree unless requested. Preserve unrelated changes. Stage only task files or hunks, never `git add -A`. You may commit verified changes within the approved task unless asked otherwise. This permission does not authorize a push, merge, or deployment.
+
+## Workflow references
+
+Read the relevant section or file when the task calls for it:
+
+- Planning, implementation, debugging, documentation, verification, and PR workflows: `{{AGENT_DSL_OUTPUT_DIR}}/main_processes.md`
+- Shell, Go, Python, and JavaScript tooling: `{{AGENT_DSL_OUTPUT_DIR}}/README.md` lists the language guides.
+- Reusable scripts: `{{AGENT_DSL_OUTPUT_DIR}}/tool_management.md`
+- Updating these instructions or the DOT workflows: load the `process-maintenance` skill.

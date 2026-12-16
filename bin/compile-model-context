@@ -9,7 +9,7 @@ emulate -L zsh
 set -e
 setopt pipefail
 
-export DOTFILES="${DOTFILES:-$HOME/.dotfiles-harrison}"
+export DOTFILES="${DOTFILES:-${0:A:h:h}}"
 export ENABLE_DEBUGGING="${ENABLE_DEBUGGING:-false}"
 export DOTFILES_TEMPLATE_SKIP_AUTO_COMPILE=true
 
@@ -19,7 +19,9 @@ source "$DOTFILES/zshrc.lib/globals.zsh"
 
 type dotfiles_sync_model_prompt_aliases >/dev/null 2>&1 && dotfiles_sync_model_prompt_aliases
 
-"$DOTFILES/bin/compile-shared-dsl"
+if [[ $# -eq 0 || -n "${argv[(r)AGENTS.md]}" || -n "${argv[(r)CLAUDE.md]}" ]]; then
+    "$DOTFILES/bin/compile-shared-dsl" --dot-root "$AGENT_DSL_SOURCE_DIR" --out-root "$AGENT_DSL_OUTPUT_DIR"
+fi
 
 source "$DOTFILES/zshrc.lib/templater.zsh"
 

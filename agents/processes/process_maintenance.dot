@@ -1,7 +1,7 @@
 // See: https://dreampuf.github.io/GraphvizOnline/?engine=dot
 // Title: How to Discover, Create, Test, and Update Processes
 // Replaces: process_management_lifecycle.dot, new_process_triggers.dot, pattern_discovery.dot
-digraph CLAUDE_PROCESSES {
+digraph PROCESS_MAINTENANCE {
     graph [bgcolor="#f8f9fa", pad=0.5, rankdir=TB];
     node [fontname="Helvetica", fontsize=10];
     edge [fontname="Helvetica", fontsize=9];

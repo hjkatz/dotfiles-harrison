@@ -1,5 +1,5 @@
 // See: https://dreampuf.github.io/GraphvizOnline/?engine=dot
-// This graph teaches Claude the triggers for adding new processes to its workflow
+// This graph teaches agents the triggers for adding new processes to its workflow
 digraph PROCESS_TRIGGERS {
     graph [bgcolor="#f8f9fa", pad=0.5];
     node [fontname="Helvetica", fontsize=10];
