@@ -159,7 +159,7 @@ mkdir -p ~/.agents/skills
 force_symlink_to "$DEFAULT_DOTFILES_HOME/codex/skills/process-maintenance" "$HOME/.agents/skills/process-maintenance"
 
 echo
-color_echo cyan "🤖 Setting up OpenCode config..."
+color_echo cyan "🤖 Setting up OpenCode and Ori..."
 bash "$DEFAULT_DOTFILES_HOME/bin/install-opencode.sh"
 
 echo

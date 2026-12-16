@@ -40,8 +40,16 @@ install: ## Install dotfiles (create symlinks and setup)
 	$(call color_echo,$(GREEN),✅ Installation complete!)
 
 .PHONY: install-opencode
-install-opencode: ## Set up the OpenCode global config
+install-opencode: ## Install OpenCode and Ori, then link their configs
 	@bash bin/install-opencode.sh
+
+.PHONY: install-ori
+install-ori: ## Install the OpenRouter launcher on its own
+	@bash bin/install-ori.sh
+
+.PHONY: sync-opencode-settings
+sync-opencode-settings: ## Save changed OpenCode and Ori preferences back to the repo
+	@bash bin/install-opencode.sh --sync-settings
 
 .PHONY: update
 update: ## Update dotfiles from git and refresh configuration

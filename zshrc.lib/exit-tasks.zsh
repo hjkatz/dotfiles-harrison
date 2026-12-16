@@ -15,6 +15,7 @@ mkdir -p "$HOME/.local/bin" 2>/dev/null || true
 # add some default paths, least to most specific (with true)
 
 add_to_path "/usr/local/git/bin"
+add_to_path "$HOME/.opencode/bin" false
 add_to_path "/usr/local/bin" true
 add_to_path "$DOTFILES/claude/bin/" true
 add_to_path "$DOTFILES/bin" true

@@ -181,6 +181,9 @@ alias -g LATEST='*(om[1])'
 # base64 shortcuts
 alias -g encode=' base64 '
 
+# opencode
+alias code='opencode'
+
 # support different flags
 case "$GLOBALS__DISTRO" in
     ubuntu)

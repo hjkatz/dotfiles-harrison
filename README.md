@@ -12,24 +12,45 @@ This repo holds customizations for many programs and environments.
 
 ## OpenCode
 
-Install the OpenCode 2 CLI on a new machine through your preferred package manager.
-For example, run `$ brew install anomalyco/tap/opencode-v2` with Homebrew or
-`$ npm install -g @opencode/cli` with npm.
-See the [OpenCode installation guide](https://opencode.ai/docs/) for other options.
+Run `make install-opencode` to install OpenCode 2 and Ori, OpenRouter's launcher,
+when missing. It also links the [OpenCode server config](opencode/opencode.json)
+and [terminal preferences](opencode/cli.json) into `$XDG_CONFIG_HOME/opencode`
+(default `~/.config/opencode`) and [Ori preferences](ori/config.json) to
+`~/.ori/config.json`. The full `make install` does the same. In a new shell using
+these dotfiles, both commands are on `PATH`.
 
-Run `$ make install-opencode` from this checkout to copy the
-[starter config](opencode/opencode.json).
-The full `$ make install` also runs this step.
-The destination is `$XDG_CONFIG_HOME/opencode/opencode.json`, or
-`~/.config/opencode/opencode.json` by default.
-Repeat installs preserve your existing config. Changes to the starter file apply
-to new installations.
-Use `opencode.jsonc` in the same directory for local overrides, including any
-model preference or machine-specific MCP configuration.
+On a normal terminal launch, OpenCode opens the session picker. Press **Esc**
+to start from the home screen instead. Launches with `--continue`, `--session`,
+or `--prompt` skip the picker. New sessions without a title get a name like
+`quiet-cedar`. Use `/rename <title>` to give a session your own name, and
+`/close` to close its tab while keeping it in `/sessions`.
 
-The starter config opens in Plan mode, disables session sharing, and asks
-before running shell commands or accessing paths outside the project.
-Use `/agents` to select Build when you're ready to make edits.
-Run `$ opencode` in a project, then use `/connect` and `/models` to set up a
-provider and choose a model. OpenCode stores provider credentials locally.
-See the [provider setup guide](https://opencode.ai/docs/cli/providers/).
+Edit the repo files directly or use **Open settings** in the OpenCode terminal.
+The installed terminal plugin saves those changes back to `opencode/cli.json`
+and restores the symlink after OpenCode replaces it. `make sync-opencode-settings`
+is the manual fallback and can also import Ori's sign-in method and region if Ori
+replaces its link. The sync uses `jq`. Sign-ins, API keys, and OpenRouter account
+settings live outside the repo. The installer leaves differing local config
+files in place until you explicitly sync or reconcile them.
+
+Use `opencode.jsonc` in the same config directory for local overrides, such as
+a model preference or machine-specific MCP settings. `opencode mcp add --global`
+writes to the linked `opencode.json`, so use the local override file for MCP
+entries you don't want in Git.
+
+The server config opens in Plan mode, disables session sharing, and sets shell
+commands and external paths to `ask`. The terminal preferences retain the
+current auto-accept setting. Use `/agents` to select Build when you're ready
+to make edits.
+
+### OpenRouter
+
+OpenRouter is built into OpenCode 2. Run `opencode`, select **OpenRouter** in
+`/connect`, and choose a model in `/models`. On a machine where the OpenCode
+server already receives `OPENROUTER_API_KEY` from your secret manager, go
+straight to `/models`. See the [OpenCode provider guide](https://opencode.ai/docs/providers#gateways).
+
+To use an Ori-managed sign-in, run `ori login` and `ori opencode`. That launcher
+supplies Ori's OpenRouter credentials and settings to the OpenCode session.
+Both launch methods use the linked OpenCode configs. See the
+[Ori Harness guide](https://openrouter.ai/docs/guides/ori/harness).
