@@ -5,5 +5,8 @@
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+  "plugins": [
+    "opencode-handoff@0.7.0"
   ]
 }
