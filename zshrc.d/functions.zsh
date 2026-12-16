@@ -871,3 +871,10 @@ function copy () {
         return 1
     fi
 }
+
+function git_trigger_ci () {
+    git commit --allow-empty -m "[trigger ci]" && git push
+}
+
+alias git-trigger-ci="git_trigger_ci"
+alias trigger-ci="git_trigger_ci"
