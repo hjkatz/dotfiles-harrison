@@ -159,5 +159,9 @@ mkdir -p ~/.agents/skills
 force_symlink_to "$DEFAULT_DOTFILES_HOME/codex/skills/process-maintenance" "$HOME/.agents/skills/process-maintenance"
 
 echo
+color_echo cyan "🤖 Setting up OpenCode config..."
+bash "$DEFAULT_DOTFILES_HOME/bin/install-opencode.sh"
+
+echo
 color_echo green "✅ Installation complete!"
 color_echo white "   Run 'source ~/.dotfiles-harrison/zshrc' to activate your dotfiles"

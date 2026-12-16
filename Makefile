@@ -39,6 +39,10 @@ install: ## Install dotfiles (create symlinks and setup)
 	@bash bin/install.sh
 	$(call color_echo,$(GREEN),✅ Installation complete!)
 
+.PHONY: install-opencode
+install-opencode: ## Set up the OpenCode global config
+	@bash bin/install-opencode.sh
+
 .PHONY: update
 update: ## Update dotfiles from git and refresh configuration
 	$(call color_echo,$(BLUE),🔄 Updating dotfiles...)
