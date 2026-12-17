@@ -7,6 +7,7 @@ mode="${1:-}"
 managed_configs=(
     opencode/opencode.json
     opencode/opencode-mem.jsonc
+    opencode/MEMORY.md
     opencode/plugins/dotfiles-settings-sync
     opencode/plugins/notifications
     opencode/plugins/session-preferences

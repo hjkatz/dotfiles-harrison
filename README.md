@@ -50,7 +50,8 @@ entries you don't want in Git.
 
 The global config installs PR Signature, OpenCode Handoff (`/handoff`), and
 OpenCode Memory (`opencode-mem`), and registers the Deliberation MCP server.
-`make install-opencode` also links `opencode-mem`'s [settings](opencode/opencode-mem.jsonc),
+`make install-opencode` also links `opencode-mem`'s [settings](opencode/opencode-mem.jsonc)
+and [memory workflow instructions](opencode/MEMORY.md),
 links Deliberation's [commands and agents](opencode/deliberation) from the same
 pinned release, and installs the local [`notifications`](opencode/plugins/notifications/tui.js)
 TUI plugin (disabling built-in `opencode.notifications` in [`opencode/cli.json`](opencode/cli.json))

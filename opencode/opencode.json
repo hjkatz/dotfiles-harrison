@@ -2,7 +2,10 @@
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "plan",
   "share": "disabled",
-  "instructions": ["~/.agents/dotfiles/AGENTS.md"],
+  "instructions": [
+    "~/.agents/dotfiles/AGENTS.md",
+    "~/.config/opencode/MEMORY.md"
+  ],
   "plugins": [
     "opencode-pr-signature@1.2.2",
     "opencode-handoff@0.7.0",
