@@ -64,7 +64,7 @@ name on completion, questions, and errors without permission alerts.
 
 `opencode-mem` keeps its encrypted Turso database local in `~/.opencode-mem/data`
 (with the key at `~/.config/opencode/opencode-mem-db.key`, outside Git), exposes
-a local web UI at `http://127.0.0.1:4747`, and inherits the active session's model
+a local web UI at `http://127.0.0.1:4747`, and uses `openrouter/anthropic/claude-haiku-5.5`
 for background capture. Use `/ask-gpt` with a signed-in Codex CLI or `/ask-all`
 for Deliberation; provider logins and credentials stay on the Mac, outside the repo.
 

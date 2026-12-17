@@ -826,6 +826,32 @@ function vim-pipe () {
     vim -- ${files[@]}
 }
 
+# Retire the old global alias in a reloaded shell while keeping local overrides.
+case "${galiases[decode]-}" in
+    ' base64 -d ' | ' base64 -D ') unalias 'decode' ;;
+esac
+
+# Decode Base64 from standard input or a file.
+function 'decode' () {
+    local decode_flag=-d
+    # Probe with known data so a fallback never consumes the caller's input.
+    if ! command base64 -d >/dev/null 2>&1 <<< 'Zg=='; then
+        decode_flag=-D
+    fi
+
+    if (( $# == 1 )); then
+        case "$1" in
+            -) shift ;;
+            -*) ;;
+            *)
+                command base64 "$decode_flag" < "$1"
+                return
+                ;;
+        esac
+    fi
+    command base64 "$decode_flag" "$@"
+}
+
 # copy <file> or pipe content to clipboard (supports pbcopy, xclip, xsel)
 function copy () {
     local file content input

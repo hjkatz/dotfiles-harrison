@@ -9,7 +9,7 @@
   },
   "animations": true,
   "session": {
-    "sidebar": "hide",
+    "sidebar": "auto",
     "scrollbar": true,
     "submit_scroll": "bottom",
     "thinking": "hide",
@@ -20,7 +20,7 @@
     "permissions": "autoaccept"
   },
   "tabs": {
-    "mode": "auto",
+    "mode": "off",
     "scope": "global",
     "layout": "vertical",
     "indicators": "status"

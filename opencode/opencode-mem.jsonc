@@ -5,8 +5,9 @@
   "embeddingModel": "Xenova/nomic-embed-text-v1",
   "embeddingUseTaskPrefixes": true,
 
-  // Reuse the active OpenCode session's provider and model for background capture/profile updates.
-  "opencodeModel": "inherit",
+  // Use a fast, low-cost OpenRouter model for background capture and profile updates.
+  "opencodeProvider": "openrouter",
+  "opencodeModel": "anthropic/claude-haiku-5.5",
   "autoCaptureEnabled": true,
   "updateOnCaptureEnabled": true,
   "dreaming": {

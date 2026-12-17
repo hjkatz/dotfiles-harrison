@@ -7,6 +7,16 @@ const suppressedErrorTypes = new Set([
   "provider.go-access",
 ])
 
+function isInternalSession(session) {
+  if (!session) return false
+  if (session.title === "opencode-mem-capture") return true
+  if (session.agent === "opencode-mem-structured") return true
+  if (session.metadata && Object.keys(session.metadata).some((key) => key.startsWith("opencode-mem"))) {
+    return true
+  }
+  return false
+}
+
 function formatTitle(prefix, session) {
   const name = session?.title?.trim() || "OpenCode"
   const agent = session?.agent?.trim()
@@ -44,7 +54,7 @@ export default Plugin.define({
 
     function notify(sessionID, prefix, text) {
       const session = sessionID ? context.data.session.get(sessionID) : undefined
-      if (session?.parentID !== undefined) return
+      if (session?.parentID !== undefined || isInternalSession(session)) return
       void context.attention.notify({
         title: formatTitle(prefix, session),
         message: formatMessage(session, text),
