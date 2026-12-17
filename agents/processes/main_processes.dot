@@ -352,6 +352,8 @@ digraph MAIN_PROCESS {
         penwidth=2;
 
         "START: Begin implementation" [shape=rarrow, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
+        "Dotfiles repo ($DOTFILES)?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Stay on master" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "On default branch?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "$ git default-branch" [shape=plaintext, fontname="monospace", fontcolor="#2e7d32"];
         "Create feature branch" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
@@ -363,6 +365,8 @@ digraph MAIN_PROCESS {
         "Write MINIMAL code" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Run <test_command> to verify success" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Test passes?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Commit allowed here?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
+        "Leave uncommitted on master for review" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "Stage changed files" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
         "$ git add file1 file2" [shape=plaintext, fontname="monospace", fontcolor="#2e7d32"];
         "Commit changes" [shape=box, style=filled, fillcolor="#c8e6c9", fontcolor="black", penwidth=1.5];
@@ -370,7 +374,10 @@ digraph MAIN_PROCESS {
         "More to implement?" [shape=diamond, style=filled, fillcolor="#ffeb3b", fontcolor="#f57f17", penwidth=2];
         "END: Implementation complete" [shape=doublecircle, style=filled, fillcolor="#b3e5fc", fontcolor="#0277bd", penwidth=2];
 
-        "START: Begin implementation" -> "On default branch?" [penwidth=2];
+        "START: Begin implementation" -> "Dotfiles repo ($DOTFILES)?" [penwidth=2];
+        "Dotfiles repo ($DOTFILES)?" -> "Stay on master" [label="yes", penwidth=2, color="#2e7d32"];
+        "Dotfiles repo ($DOTFILES)?" -> "On default branch?" [label="no", penwidth=2, color="#d84315"];
+        "Stay on master" -> "Tests applicable?" [penwidth=2];
         "On default branch?" -> "$ git default-branch" [label="check", penwidth=2, color="#1565c0"];
         "$ git default-branch" -> "Create feature branch" [label="yes (on main/master)", penwidth=2, color="#2e7d32"];
         "$ git default-branch" -> "Tests applicable?" [label="no (already on branch)", penwidth=2, color="#d84315"];
@@ -384,7 +391,10 @@ digraph MAIN_PROCESS {
         "Write MINIMAL code" -> "Run <test_command> to verify success" [penwidth=2];
         "Run <test_command> to verify success" -> "Test passes?" [penwidth=2];
         "Test passes?" -> "Write MINIMAL code" [label="no", penwidth=2, color="#d84315"];
-        "Test passes?" -> "Stage changed files" [label="yes", penwidth=2, color="#2e7d32"];
+        "Test passes?" -> "Commit allowed here?" [label="yes", penwidth=2, color="#2e7d32"];
+        "Commit allowed here?" -> "Leave uncommitted on master for review" [label="dotfiles repo (unless asked to commit)", penwidth=2, color="#d84315"];
+        "Commit allowed here?" -> "Stage changed files" [label="other repos", penwidth=2, color="#2e7d32"];
+        "Leave uncommitted on master for review" -> "More to implement?" [penwidth=2];
         "Stage changed files" -> "$ git add file1 file2" [penwidth=2];
         "$ git add file1 file2" -> "Commit changes" [penwidth=2];
         "Commit changes" -> "$ git commit -m 'desc'" [penwidth=2];
@@ -509,7 +519,8 @@ digraph MAIN_PROCESS {
         penwidth=3;
 
         "NEVER git add -A" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
-        "Standing permission: commit verified changes within the requested task without a separate commit request or approval" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Standing permission: commit verified changes within the requested task without a separate commit request or approval (except in $DOTFILES)" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
+        "Dotfiles repo ($DOTFILES): edit directly on master and leave changes uncommitted for diff review unless explicitly asked to commit" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Honor explicit no-commit requests; exclude unrelated changes from commits" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
         "Local commit permission does not itself authorize pushing, merging, or deploying" [shape=note, style=filled, fillcolor="#e1bee7", fontcolor="#6a1b9a", penwidth=1.5];
         "NO trailing whitespace" [shape=octagon, style=filled, fillcolor="#ef5350", fontcolor="white", penwidth=2.5];
@@ -574,7 +585,7 @@ digraph MAIN_PROCESS {
         "URLs: Never guess; Ink PR links may use the documented format with confirmed PR metadata" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "URLs: Otherwise use only from user messages/files" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
-        "GIT BRANCHES: Use git checkout -b hkatz/<branch-name>" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
+        "GIT BRANCHES: Use git checkout -b hkatz/<branch-name> (except $DOTFILES: stay on master, leave uncommitted)" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
         "GIT BRANCHES: Use a worktree only if requested" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
 
         "SCRIPTS: Check $DOTFILES/bin/ and the relevant skill before writing a new tool" [shape=note, style=filled, fillcolor="#c8e6c9", fontcolor="#2e7d32", penwidth=1.5];
