@@ -66,6 +66,16 @@ manage_link "$HOME/.agents/dotfiles/AGENTS.md" "$dotfiles_dir/compiled/AGENTS.md
 manage_link "$codex_dir/AGENTS.md" "$dotfiles_dir/compiled/AGENTS.md" "$dotfiles_dir/codex/AGENTS.md"
 manage_link "$claude_dir/CLAUDE.md" "$dotfiles_dir/compiled/CLAUDE.md"
 
+legacy_reload_command="$claude_dir/commands/reload-dsl.md"
+if [[ "$mode" == install && -L "$legacy_reload_command" ]]; then
+    legacy_source=$(readlink "$legacy_reload_command")
+    if [[ "$legacy_source" == /*/claude/commands/reload-dsl.md && \
+          "${legacy_source%/claude/commands/reload-dsl.md}" -ef "$dotfiles_dir" ]]; then
+        rm -- "$legacy_reload_command"
+        printf 'Removed retired command link %s\n' "$legacy_reload_command"
+    fi
+fi
+
 shared_skills="$HOME/.agents/skills"
 legacy_skills="$dotfiles_dir/codex/skills"
 portable_skills="$dotfiles_dir/agents/skills"

@@ -1,26 +1,26 @@
 # Shared agent setup
 
 Use `make install-agent-context` from the dotfiles checkout to compile and install
-shared instructions and skills. It needs Zsh and Python 3.10+ and does not install
-or sign in to a coding client. Both `make install` and `make install-opencode`
-also run it.
+shared instructions and skills. Template rendering uses Zsh and `md5sum`
+(`coreutils` on macOS). Both `make install` and `make install-opencode` also run
+this target. For an agent-context-only setup, install and sign in to your coding
+client separately.
 
 ## Where to make changes
 
 | Change | Source |
 | --- | --- |
 | Personal working agreements that apply to every task | [`AGENTS.md.template`](AGENTS.md.template) |
-| Detailed workflows, the DOT style guide, and language-specific patterns | [`processes/`](processes/) |
+| Task-specific guidance needed only in certain situations | [`references/`](references/) |
 | Reusable skills and their supporting files | [`skills/<name>/SKILL.md`](skills/) |
 | Claude Code imports, hooks, and commands | [`templates/CLAUDE.md.template`](../templates/CLAUDE.md.template) and [`claude/`](../claude/) |
 | OpenCode settings, commands, and plugins | [`opencode/`](../opencode/) |
 
-Run `bin/compile-model-context AGENTS.md CLAUDE.md` to regenerate the instructions
-and the workflow references under `compiled/`. Change the template or DOT source
-instead of editing those generated files. The shared template accepts
-`AI_HUMAN_NAME` and `AI_HUMAN_WORK_EMAIL`. For custom workflow directories, use
-`AGENT_DSL_SOURCE_DIR` and `AGENT_DSL_OUTPUT_DIR` in place of the old `AI_CONTEXT_*`
-path overrides.
+Run `bin/compile-model-context AGENTS.md CLAUDE.md` after editing the templates
+to regenerate the instruction files under `compiled/`. The shared template
+accepts `AI_HUMAN_NAME` and `AI_HUMAN_WORK_EMAIL`. References are plain Markdown
+and are read directly. Add one when a recurring task needs guidance that the
+repository's own instructions and existing skills don't already cover.
 
 Use the [Agent Skills format](https://agentskills.io/specification) for new skills.
 Add the skill folder here and rerun `make install-agent-context`. Use `/bro` in
@@ -49,3 +49,6 @@ links alongside its existing entries. It reports collisions so you can choose
 which version to keep. `make status` shows the links, `make test` checks them,
 and `bash bin/install-agent-context.sh --uninstall` removes only the managed
 agent context links.
+
+If upgrading from the DOT setup, rerun `make install-agent-context` to render
+the current guidance and remove the old dotfiles-managed `/reload-dsl` link.

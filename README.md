@@ -12,9 +12,9 @@ This repo holds customizations for many programs and environments.
 
 ## Agent instructions and skills
 
-Run `make install-agent-context` to build and link shared guidance and skills
-without installing any coding client. Edit [shared instructions](agents/AGENTS.md.template),
-[workflows](agents/processes/), and [skills](agents/skills/) in one place.
+Run `make install-agent-context` to render and link shared instructions and skills
+without installing a coding client. Edit [shared instructions](agents/AGENTS.md.template),
+[on-demand references](agents/references/), and [skills](agents/skills/) in one place.
 See the [agent setup guide](agents/README.md) for client discovery and migration.
 
 ## OpenCode
@@ -32,8 +32,12 @@ or `--prompt` skip the picker. Use `/new <title>` to create and open a named
 session, or `/new` to prompt for its title. If OpenCode autocompletes `/new`
 on the first **Enter**, press **Enter** again to open the title prompt. Sessions
 created without a title through other entry points get a name like `quiet-cedar`.
-Use `/rename <title>` to change the name, and `/close` to close its tab while
-keeping it in `/sessions`.
+Use `/rename <title>` to change the name, `/pin-session` (or `☆`/`★` in the
+right sidebar) to pin/unpin a session, `/archive` or `/close` (or `×` in the
+right sidebar) to archive it, and the collapsible **Archived** section (or
+`/archived`) to browse and restore archived sessions. Built-in tabs are set to
+`"off"` in [`opencode/cli.json`](opencode/cli.json) in favor of this sidebar
+panel (**Ctrl+X**, then **B** toggles the sidebar).
 
 Edit the repo files directly or use **Open settings** in the OpenCode terminal.
 The installed terminal plugin saves those changes back to `opencode/cli.json`

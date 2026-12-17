@@ -10,11 +10,7 @@ Generated from `{{DOTFILES}}/agents/AGENTS.md.template`.
 - When branching from the default branch, use `hkatz/<topic>`; don't create a worktree unless requested. Preserve unrelated changes. Stage only task files or hunks, never `git add -A`. You may commit verified changes within the approved task unless asked otherwise. This permission does not authorize a push, merge, or deployment.
 - Exception for the dotfiles repository (`{{DOTFILES}}`): make changes directly on `master` without creating a branch, and leave changes uncommitted for diff review unless explicitly asked to commit.
 
-## Workflow references
+## On-demand guidance
 
-Read the relevant section or file when the task calls for it:
-
-- Planning, implementation, debugging, documentation, verification, and PR workflows: `{{AGENT_DSL_OUTPUT_DIR}}/main_processes.md`
-- Shell, Go, Python, and JavaScript tooling: `{{AGENT_DSL_OUTPUT_DIR}}/README.md` lists the language guides.
-- Reusable scripts: `{{AGENT_DSL_OUTPUT_DIR}}/tool_management.md`
-- Updating these instructions or the DOT workflows: load the `process-maintenance` skill.
+- For pull request work, read `{{DOTFILES}}/agents/references/pull-requests.md`.
+- To update shared instructions, references, or skills, load the `process-maintenance` skill.

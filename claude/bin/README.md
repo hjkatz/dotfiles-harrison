@@ -92,5 +92,4 @@ tool-name [args]
 
 ## See Also
 
-- [Shared tools workflow](../../agents/processes/tool_management.dot)
-- [DOT style guide](../../agents/processes/style_guide.dot)
+- [Shared agent setup](../../agents/README.md)

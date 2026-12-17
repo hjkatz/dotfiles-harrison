@@ -15,8 +15,6 @@ export GIT_CODE_DIR="$HOME/Code"
 : ${AI_HUMAN_WORK_EMAIL:=harrison.katz@duolingo.com}
 : ${AI_CLAUDE_NAME:=Claude}
 : ${AI_CLAUDE_NICKNAMES:=Claude,Claudeous,Claudie,Claude von Claudeberg,Claudito Bandito}
-: ${AGENT_DSL_SOURCE_DIR:=$DOTFILES/agents/processes}
-: ${AGENT_DSL_OUTPUT_DIR:=$DOTFILES/compiled/dsl}
 export AI_HUMAN_NAME AI_HUMAN_NICKNAMES AI_HUMAN_WORK_EMAIL
 export AI_CLAUDE_NAME AI_CLAUDE_NICKNAMES
 

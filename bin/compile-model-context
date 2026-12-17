@@ -19,10 +19,6 @@ source "$DOTFILES/zshrc.lib/globals.zsh"
 
 type dotfiles_sync_model_prompt_aliases >/dev/null 2>&1 && dotfiles_sync_model_prompt_aliases
 
-if [[ $# -eq 0 || -n "${argv[(r)AGENTS.md]}" || -n "${argv[(r)CLAUDE.md]}" ]]; then
-    "$DOTFILES/bin/compile-shared-dsl" --dot-root "$AGENT_DSL_SOURCE_DIR" --out-root "$AGENT_DSL_OUTPUT_DIR"
-fi
-
 source "$DOTFILES/zshrc.lib/templater.zsh"
 
 if [[ $# -gt 0 ]]; then
