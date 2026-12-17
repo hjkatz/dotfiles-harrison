@@ -52,9 +52,10 @@ The global config installs PR Signature, OpenCode Handoff (`/handoff`), and
 OpenCode Memory (`opencode-mem`), and registers the Deliberation MCP server.
 `make install-opencode` also links `opencode-mem`'s [settings](opencode/opencode-mem.jsonc),
 links Deliberation's [commands and agents](opencode/deliberation) from the same
-pinned release, and installs and configures Agent Notifications for silent
-desktop alerts (completion, questions, and errors; permission alerts off).
-On a new Mac, allow **ClaudeNotifier** in **System Settings → Notifications**.
+pinned release, and installs the local [`notifications`](opencode/plugins/notifications/tui.js)
+TUI plugin (disabling built-in `opencode.notifications` in [`opencode/cli.json`](opencode/cli.json))
+for silent terminal notifications showing `<session> (<agent>)` and the project
+name on completion, questions, and errors without permission alerts.
 
 `opencode-mem` keeps its encrypted Turso database local in `~/.opencode-mem/data`
 (with the key at `~/.config/opencode/opencode-mem-db.key`, outside Git), exposes
@@ -68,10 +69,10 @@ alongside its own global `AGENTS.md` and discovers portable skills via
 
 ### Defaults
 
-The server config opens in Plan mode, disables session sharing, and sets shell
-commands and external paths to `ask`. The terminal preferences retain the
-current auto-accept setting. Use `/agents` to select Build when you're ready
-to make edits.
+The server config opens in Plan mode and disables session sharing. Routine shell
+commands and external directory reads use OpenCode's default policy (still asking
+on `.env` reads) so background session tabs do not pause waiting for foreground
+auto-accept. Use `/agents` to select Build when you're ready to make edits.
 
 ### OpenRouter
 

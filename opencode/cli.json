@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    "-opencode.notifications"
+  ],
   "theme": {
     "mode": "dark",
     "name": "tokyonight"
@@ -33,7 +36,7 @@
     "paste": "compact"
   },
   "attention": {
-    "notifications": false,
+    "notifications": true,
     "sound": false
   },
   "terminal": {

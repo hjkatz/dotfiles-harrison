@@ -8,6 +8,7 @@ managed_configs=(
     opencode/opencode.json
     opencode/opencode-mem.jsonc
     opencode/plugins/dotfiles-settings-sync
+    opencode/plugins/notifications
     opencode/plugins/session-preferences
     opencode/cli.json
     opencode/skills
@@ -84,7 +85,6 @@ else
     fi
     printf 'Using %s.\n' "$opencode_version"
     bash "$dotfiles_dir/bin/install-ori.sh"
-    bash "$dotfiles_dir/bin/install-agent-notifications.sh"
 fi
 
 umask 077
