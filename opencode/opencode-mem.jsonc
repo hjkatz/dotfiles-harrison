@@ -18,6 +18,10 @@
   "webServerHost": "127.0.0.1",
   "webServerPort": 4747,
 
+  "showAutoCaptureToasts": false,
+  "showUserProfileToasts": false,
+  "showErrorToasts": true,
+
   // Auto-generates a local key at ~/.config/opencode/opencode-mem-db.key (mode 0600).
   "databaseEncryptionEnabled": true,
   "databaseEncryptionCipher": "aes256gcm",
